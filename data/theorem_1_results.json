@@ -1,0 +1,211 @@
+{
+  "part_a_sympy_boost": {
+    "L1_exact": "mu*(beta + d_int)",
+    "L2_exact_verified": true,
+    "L3_exact_verified": true,
+    "Q2_RJ_limit": 0,
+    "Q2_Wien_asymp_coeff": "1/6",
+    "Q2_closed_form": "Q(x)^2 - x^2/12 - 2*Q(x) + 1",
+    "Q_RJ_limit": 1,
+    "Q_Wien_asymp_coeff": "1/2",
+    "cross_dT_coeff_pure_blackbody": "beta + 2*(Q(x)-1)*D1",
+    "dipole_3d_identity_residual": 0,
+    "monopole_O2": "-beta^2/2 + D1^2*(Q(x)-1)/3 + beta*D1/3",
+    "octupole_O3_P3": "(2/5)*(beta^2*D1 + 2*(Q(x)-1)*beta*D1^2 + Q2(x)*D1^3)",
+    "quadrupole_O2_P2": "(2/3)*(D1^2*Q(x) - D1*d_int)"
+  },
+  "part_b_arb_separability_and_unitarity": {
+    "D1_obs": "0.001233573535670781",
+    "aberration_unitarity_checks": [
+      {
+        "L_trunc": 13,
+        "beta": "0.1",
+        "deviation_from_1": "1.466e-36",
+        "ell": 0,
+        "m": 0,
+        "sum_sq": "1.00000000000000000000000"
+      },
+      {
+        "L_trunc": 13,
+        "beta": "0.1",
+        "deviation_from_1": "3.592e-32",
+        "ell": 1,
+        "m": 0,
+        "sum_sq": "1.00000000000000000000000"
+      },
+      {
+        "L_trunc": 13,
+        "beta": "0.1",
+        "deviation_from_1": "5.629e-28",
+        "ell": 2,
+        "m": 0,
+        "sum_sq": "1.00000000000000000000000"
+      },
+      {
+        "L_trunc": 13,
+        "beta": "0.1",
+        "deviation_from_1": "1.925e-32",
+        "ell": 1,
+        "m": 1,
+        "sum_sq": "1.00000000000000000000000"
+      },
+      {
+        "L_trunc": 13,
+        "beta": "0.1",
+        "deviation_from_1": "4.023e-28",
+        "ell": 2,
+        "m": 1,
+        "sum_sq": "1.00000000000000000000000"
+      },
+      {
+        "L_trunc": 13,
+        "beta": "0.1",
+        "deviation_from_1": "2.783e-24",
+        "ell": 3,
+        "m": 1,
+        "sum_sq": "0.999999999999999999999997"
+      }
+    ],
+    "max_exact_thermo_err": "0.0",
+    "nu0_GHz": "56.78978868824683",
+    "octupole_sigma_beta_knownD1_over_D1_HFI_1e9": "0.4608120335046862",
+    "octupole_sigma_beta_knownD1_over_D1_PIXIE_1e9": "0.1284522348701692",
+    "octupole_sigma_beta_over_D1_HFI_1e9": "1.207979259721435",
+    "pixie_like_quad_cond": "6.800112901797758",
+    "pixie_like_quad_svals": [
+      "11.68469780610006",
+      "1.718309383217880"
+    ],
+    "planck_hfi_quad_cond": "7.289283751786674",
+    "planck_hfi_quad_svals": [
+      "4.589897225751378",
+      "0.6296773979509783"
+    ],
+    "planck_hfi_table": [
+      {
+        "DD_factor_2Qm1": "0.491906456174577378",
+        "Q": "1.24595322808728869",
+        "Q2": "-0.197898524745467951",
+        "freq_GHz": "100.0",
+        "x": "1.760879945318337"
+      },
+      {
+        "DD_factor_2Qm1": "0.959649102345652084",
+        "Q": "1.47982455117282604",
+        "Q2": "-0.298153209426173612",
+        "freq_GHz": "143.0",
+        "x": "2.518058321805222"
+      },
+      {
+        "DD_factor_2Qm1": "1.99224927467973770",
+        "Q": "1.99612463733986885",
+        "Q2": "-0.224475512583889070",
+        "freq_GHz": "217.0",
+        "x": "3.821109481340791"
+      },
+      {
+        "DD_factor_2Qm1": "4.24078727463780580",
+        "Q": "3.12039363731890290",
+        "Q2": "1.27627834602460878",
+        "freq_GHz": "353.0",
+        "x": "6.215906206973730"
+      }
+    ],
+    "quad_cosmic_var_floor_LCDM_dint": "0.009179614620717511",
+    "quad_cosmic_var_floor_LCDM_mK": "25.01885605647316",
+    "quad_cosmic_var_floor_LCDM_over_D1": "7.441481480652799",
+    "quad_cosmic_var_floor_obsD2_over_D1": "3.509673939147759",
+    "req_P3_nK_for_10pct_dint_HFI": "0.5914515684999539",
+    "req_P3_nK_for_10pct_dint_PIXIE": "2.121784804098372",
+    "thermo_boost_table": [
+      {
+        "a0": "-2.536160364094706842228e-7",
+        "a0_exact_err": "2.539e-78",
+        "a1": "0.001233570187711733519377",
+        "a1_exact_err": "6.157e-75",
+        "a2": "1.014463847923116890834e-6",
+        "a2_exact_err": "1.250e-71",
+        "a2_over_a1": "0.00082238032179177596332",
+        "a2_over_a1_LO": "0.00082238000000000000000",
+        "a3": "7.508475915038413417823e-10",
+        "a3_over_a1": "6.0867845136291745143e-7",
+        "a3_over_a1_LO": "6.0867797796000000000e-7",
+        "beta": "0.00123357000000"
+      },
+      {
+        "a0": "-1.666758339464737882593e-5",
+        "a0_exact_err": "3.273e-79",
+        "a1": "0.01000010000035695830926",
+        "a1_exact_err": "9.591e-77",
+        "a2": "6.666904772619576144678e-5",
+        "a2_exact_err": "2.442e-74",
+        "a2_over_a1": "0.0066668381040005578133",
+        "a2_over_a1_LO": "0.0066666666666666666667",
+        "a3": "4.000244459647454029446e-7",
+        "a3_over_a1": "4.0002044574600888066e-5",
+        "a3_over_a1_LO": "4.0000000000000000000e-5",
+        "beta": "0.0100000000000"
+      },
+      {
+        "a0": "-0.001675895098555925366160",
+        "a0_exact_err": "4.435e-80",
+        "a1": "0.1001000338447235969808",
+        "a1_exact_err": "1.108e-78",
+        "a2": "0.006690583864479737935263",
+        "a2_exact_err": "3.061e-77",
+        "a2_over_a1": "0.066838977046284058929",
+        "a2_over_a1_LO": "0.066666666666666666667",
+        "a3": "0.0004024597460682898526741",
+        "a3_over_a1": "0.0040205755244058194643",
+        "a3_over_a1_LO": "0.0040000000000000000000",
+        "beta": "0.100000000000"
+      }
+    ]
+  },
+  "part_c_dipolar_lensing_ode_and_lcdm": {
+    "lcdm_H0r_star": "3.148084610948225",
+    "lcdm_OL": "0.68890000",
+    "lcdm_Om": "0.31110000",
+    "lcdm_exact_mimic_p_check_res": "9.797e-14",
+    "lcdm_exact_mimic_power_p": "1.9589418785362",
+    "lcdm_g0": "0.7855549044941436",
+    "lcdm_g_star": "0.9999999996899589",
+    "lcdm_is_exact_mimic_at_p2": false,
+    "lcdm_r2_ISW_d": "-0.01699817904094402",
+    "lcdm_r2_SW_d": "0.3333333332299863",
+    "lcdm_r2_Theta_d_no_v": "0.3163351541890423",
+    "lcdm_r2_Theta_d_with_v": "0.3393246771110593",
+    "lcdm_r2_bar_phi_d": "-0.3268006095465905",
+    "lcdm_r2_frac_mismatch_no_v": "-0.03308344083469797",
+    "lcdm_r2_frac_mismatch_with_v": "0.03690880271690253",
+    "lcdm_r2_quadrature_conv_err": "6.461e-10",
+    "lcdm_r2_vel_d": "0.02298952292201698",
+    "md_adiabatic_analytic_nogo_verified_up_to_k": 11,
+    "md_adiabatic_indicial_u0": [
+      "0",
+      "1"
+    ],
+    "md_adiabatic_indicial_u1": [
+      "0",
+      "1"
+    ],
+    "md_adiabatic_unique_analytic_solution": "phi_d(r) === 0",
+    "md_adiabatic_with_vel_ode": "(-3*u**2 + 2*u)*Derivative(f(u), (u, 2)) + (-u**3 + u**2)*Derivative(f(u), (u, 3)) - 6*f(u)",
+    "md_fixed_ustar_0976_power_p": "1.944623077741648",
+    "md_fixed_ustar_0976_res": "1.922e-18",
+    "md_isocurv_analytic_nogo_verified_up_to_k": 11,
+    "md_isocurv_indicial_u0": [
+      "0",
+      "1"
+    ],
+    "md_isocurv_indicial_u1": [
+      "0",
+      "1",
+      "6"
+    ],
+    "md_isocurv_unique_analytic_solution": "phi_d(r) === 0",
+    "md_r2_vel_mismatch_at_u0976": "0.04918032786885246"
+  },
+  "precision_dps": 80,
+  "theorem": "Theorem 1: Relativistic Boost Mixing, DD Rank-2 Separability, Aberration Unitarity & LCDM Dipolar-Lensing Mimicry"
+}

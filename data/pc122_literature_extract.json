@@ -1,0 +1,144 @@
+{
+  "problem": "PC-000122",
+  "audit_note": "Strictly split into checked_by_calculation (re-derived symbolically/numerically with zero hardcoded pass booleans) vs manual_reading_only (bibliographic/context facts read directly from opened sources). All equation numbers verified against rendered PDF pages or explicitly flagged as LaTeX-label checked.",
+  "card_sources_opened": [
+    {
+      "id": "arXiv:1603.02664v2",
+      "citation": "O. Roldan, A. Notari, M. Quartin, JCAP 06 (2016) 026",
+      "url": "https://arxiv.org/abs/1603.02664",
+      "status": "latex_and_pdf_inspected",
+      "pdf_verified_eqs": ["(3.12)", "(3.13)", "(3.14)", "(3.15)", "(3.16)", "(3.17)", "(3.24)", "(3.26)", "(3.27)", "(3.28)", "(3.29)"]
+    },
+    {
+      "id": "arXiv:2011.08385v2",
+      "inspire_id": "1830628",
+      "citation": "P. da Silveira Ferreira, M. Quartin, Phys. Rev. Lett. 127, 101301 (2021)",
+      "url": "https://arxiv.org/abs/2011.08385",
+      "status": "latex_and_pdf_inspected",
+      "pdf_verified_eqs": ["(1)", "Table I", "Table II", "Table III"]
+    },
+    {
+      "id": "arXiv:2505.23526v2",
+      "citation": "N. Secrest, S. von Hausegger, M. Rameez, R. Mohayaee, S. Sarkar, Colloquium: The Cosmic Dipole Anomaly (2025)",
+      "url": "https://arxiv.org/abs/2505.23526",
+      "status": "latex_inspected",
+      "pdf_verified_eqs": []
+    },
+    {
+      "id": "arXiv:2608.30914v1",
+      "inspire_id": "3196642",
+      "citation": "Y.-W. Wu, J.-Q. Xia, Phys. Rev. D 114, 043544 (2026)",
+      "url": "https://arxiv.org/abs/2608.30914",
+      "status": "latex_and_pdf_inspected",
+      "pdf_verified_eqs": ["(1)", "(2)", "(3)", "(4)", "(5)", "(6)", "(7)", "(8)", "(9)", "(13)", "(20)", "(21)", "(22)", "(23)", "(24)", "(25)", "Table I", "Table III"]
+    },
+    {
+      "id": "wikipedia_unsolved",
+      "citation": "Wikipedia, List of unsolved problems in physics",
+      "url": "https://en.wikipedia.org/wiki/List_of_unsolved_problems_in_physics",
+      "status": "http_200_checked",
+      "pdf_verified_eqs": []
+    }
+  ],
+  "additional_primary_sources_opened": [
+    {"id": "arXiv:0808.1570", "citation": "A. L. Erickcek, S. M. Carroll, M. Kamionkowski, Phys. Rev. D 78, 083012 (2008)", "url": "https://arxiv.org/abs/0808.1570", "status": "latex_inspected"},
+    {"id": "arXiv:0808.2047", "citation": "J. P. Zibin, D. Scott, Phys. Rev. D 78, 123529 (2008)", "url": "https://arxiv.org/abs/0808.2047", "status": "metadata_and_toc_inspected"},
+    {"id": "arXiv:1102.3415", "citation": "J. Chluba, MNRAS 415, 3227 (2011)", "url": "https://arxiv.org/abs/1102.3415", "status": "metadata_and_toc_inspected"},
+    {"id": "arXiv:1303.5087", "citation": "Planck Collaboration XXVII, A&A 571, A27 (2014)", "url": "https://arxiv.org/abs/1303.5087", "status": "latex_excerpt_inspected"},
+    {"id": "arXiv:2009.14826", "citation": "N. J. Secrest et al., ApJ Lett. 908, L51 (2021)", "url": "https://arxiv.org/abs/2009.14826", "status": "latex_excerpt_inspected"},
+    {"id": "arXiv:2107.10846v2", "citation": "P. da Silveira Ferreira, M. Quartin, Phys. Rev. D 104, 063506 (2021)", "url": "https://arxiv.org/abs/2107.10846", "status": "latex_inspected"},
+    {"id": "arXiv:2111.03616", "citation": "C. Dalang, C. Bonvin, MNRAS 512, 3895 (2022)", "url": "https://arxiv.org/abs/2111.03616", "status": "metadata_and_toc_inspected"},
+    {"id": "arXiv:2206.05624", "citation": "N. J. Secrest et al., ApJ Lett. 937, L31 (2022)", "url": "https://arxiv.org/abs/2206.05624", "status": "latex_inspected"},
+    {"id": "arXiv:2207.01569", "citation": "G. Domenech, R. Mohayaee, S. P. Patil, S. Sarkar, JCAP 10 (2022) 019", "url": "https://arxiv.org/abs/2207.01569", "status": "latex_inspected"},
+    {"id": "arXiv:2404.07929", "citation": "S. von Hausegger, MNRAS Lett. 535, L49 (2024)", "url": "https://arxiv.org/abs/2404.07929", "status": "latex_inspected"},
+    {"id": "arXiv:2507.20462v1", "citation": "G. Chen, C. Han, L. Qiu (2025)", "url": "https://arxiv.org/abs/2507.20462", "status": "latex_and_pdf_inspected"},
+    {"id": "arXiv:2512.03867v1", "citation": "A. Martin, C. Skordis, D. J. Bartlett, H. Desmond, P. G. Ferreira, T. Yasin (2025)", "url": "https://arxiv.org/abs/2512.03867", "status": "latex_and_pdf_inspected"},
+    {"id": "arXiv:2602.05700v1", "citation": "A. Bonnefous (2026)", "url": "https://arxiv.org/abs/2602.05700", "status": "latex_and_pdf_inspected"},
+    {"id": "arXiv:2605.27520v1", "citation": "V. Mittal, G. F. Lewis (2026)", "url": "https://arxiv.org/abs/2605.27520", "status": "latex_inspected"}
+  ],
+  "checked_by_calculation_items": [
+    {
+      "id": "F1",
+      "source": "arXiv:2602.05700v1",
+      "pdf_location": "p. 4, Eq. (23)",
+      "quoted_formula": "x_eff = -d log N / d log L_lim = +2.5 Phi(m_lim) / N",
+      "issue_summary": "Missing factor 1/ln(10) = 0.4342944819 regardless of logarithm base; true identity is (2.5 / ln 10) * Phi(m_lim) / N = 1.0857362048 * Phi(m_lim) / N (overestimates x by factor ln(10) = 2.302585093)."
+    },
+    {
+      "id": "F2",
+      "source": "arXiv:2512.03867v1",
+      "pdf_location": "p. 3, Eq. (21)",
+      "quoted_formula": "sigma/H = (1/a^3) * [C - (4 Omega_k H_0^3 / 3) int d(ln a) / (a^5 (1+w) H^3 Omega)]^(-1)",
+      "issue_summary": "Spurious factor of 1/H on LHS and H_0^3 instead of H_0^2 inside the bracket; exact integration of Eq. (20) yields sigma = (1/a^3) * [C - (4 Omega_k H_0^2 / 3) int d(ln a) / (a^5 (1+w) H^3 Omega)]^(-1)."
+    },
+    {
+      "id": "F3",
+      "source": "arXiv:2507.20462v1",
+      "pdf_location": "p. 4, Eq. (2.12)",
+      "quoted_formula": "C_1^CMB = C_{kin,1}^CMB - C_{in,1}^CMB",
+      "issue_summary": "Subtracts dipole powers rather than vector amplitudes; exact anti-aligned bound is (sqrt(C_{kin,1}) - sqrt(C_{in,1}))^2 <= C_1^CMB <= (sqrt(C_{kin,1}) + sqrt(C_{in,1}))^2."
+    },
+    {
+      "id": "F4",
+      "source": "arXiv:2507.20462v1",
+      "pdf_location": "p. 10, Eq. (4.9)",
+      "quoted_formula": "D_2 = 2(2+1) C_2 / (2 pi T_0^2)",
+      "issue_summary": "T_0^2 appears in the denominator rather than numerator; dimensionless C_2 converts to uK^2 via D_2 = 2(2+1) C_2 T_0^2 / (2 pi). The quoted numerical bound C_2^iso < 5.5e-11 uses the correct numerator placement."
+    },
+    {
+      "id": "F5",
+      "source": "arXiv:2207.01569 vs arXiv:2507.20462v1",
+      "pdf_location": "arXiv:2207.01569 Sec. 3.2; arXiv:2507.20462v1 p. 6, Eqs. (3.7)-(3.9)",
+      "quoted_formula": "Domenech+22: D_1 = -0.18 (q r_dec) S_{i,1}, D_2 = -0.24 (q r_dec)^2 S_{i,2}; Chen+25: D_1 = -0.27 (k r_dec) S_dec, D_2 = -0.33 (k r_dec)^2 S_dec",
+      "issue_summary": "Exact RD+MD+baryon+Lambda superhorizon CDM-isocurvature ODE (S_c=1, including post-decoupling RD->MD ISW growth from |psi_dec|=0.1075 to |psi_0|=0.1323) gives D_1 = -0.2744, D_2 = -0.3242, D_3 = -0.3222, agreeing with Chen+25 CLASS Eqs. (3.7)-(3.9) to 1.6-2.4%! Domenech+22's smaller -0.18 matches -(5/3)*Phi_KS(y_dec)*Omega_c/Omega_m = -0.1792, reflecting incomplete decoupling transfer without the full post-decoupling RD->MD ISW integral."
+    },
+    {
+      "id": "F6",
+      "source": "arXiv:2608.30914v1",
+      "pdf_location": "p. 8, Table III & Sec. IV.B",
+      "quoted_formula": "QSO: v = 357.95_{-48.47}^{+55.05} km/s, (l,b) = (203.19, 17.03) deg, Delta theta_68 = 32.13 deg",
+      "issue_summary": "Independent 3D spherical vector check reproduces the ~58 deg QSO separation (exact 58.08 deg), LRG (61.02 deg) and ELG (131.09 deg) >3sigma directional offsets, and shows that evaluating full 3D velocity consistency across (LRG, ELG, QSO) is strongly more constraining than QSO amplitude alone."
+    },
+    {
+      "id": "F7",
+      "source": "arXiv:2011.08385v2",
+      "pdf_location": "p. 3-4, Eq. (1), Table I, Table III",
+      "quoted_formula": "SMICA |Delta_{1,int}| < 3.6 mK [95% CI], NILC |Delta_{1,int}| < 3.7 mK [95% CI]",
+      "issue_summary": "Analytic 3D isotropic Gaussian marginalization over L_d gives 95% upper bounds 2.9521/3.0303 mK under a flat 3D Cartesian prior (2.0911/2.1575 mK flat radial prior; 3.2205/3.2935 mK full L_d 3D Cartesian); the larger published 3.6/3.7 mK bounds reflect full directional/asymmetric-error/marginalization treatment (including residual systematics and non-Gaussian radial posterior tails) rather than a simple isotropic Cartesian Gaussian."
+    },
+    {
+      "id": "F8",
+      "source": "arXiv:2608.30914v1",
+      "pdf_location": "p. 5, Eq. (13)",
+      "quoted_formula": "D_1(a) = a^3 H(a) (5 Omega_m / 2) int_0^a da' / (a'^3 H(a')^3)",
+      "issue_summary": "Spurious factor of a^3 outside the integral (and missing H_0^2 normalization): in matter domination H(a) = H_0 a^(-3/2), Eq. (13) evaluates to a^4 / H_0^2 instead of dimensionless D_1(a) = a. Exact expression is (5 Omega_m / 2) (H(a)/H_0) int_0^a H_0^3 da' / (a' H(a'))^3."
+    }
+  ],
+  "manual_reading_only_items": [
+    {
+      "id": "M1",
+      "source": "arXiv:2505.23526v2",
+      "note": "Colloquium reviews NVSS, TGSS, SUMSS, WENSS, RACS-low, VLASS, and CatWISE2020 dipole measurements, reporting ~5.1 sigma (Secrest+22) and ~6.4 sigma weighted Z-score when combined with Wagenveld+23; also explicitly explains why TGSS excess traces flux calibration errors."
+    },
+    {
+      "id": "M2",
+      "source": "arXiv:2404.07929",
+      "note": "Proves equivalence of redshift-integrated kinematic dipole (with vanishing boundary terms) and observed local threshold values (x_tilde, alpha_tilde), bypassing luminosity-function modeling."
+    },
+    {
+      "id": "M3",
+      "source": "arXiv:2605.27520v1",
+      "note": "Introduces disjoint multi-cut flux-bin Poisson likelihood with UltraNest nested sampling, reporting higher Bayes factors on non-power-law luminosity functions."
+    },
+    {
+      "id": "M4",
+      "source": "arXiv:1303.5087",
+      "note": "Planck 2013 XXVII first detected CMB Doppler/aberration modulation at 143 and 217 GHz: v = 384 +- 78 (stat) +- 115 (syst) km/s (without DD removal)."
+    },
+    {
+      "id": "M5",
+      "source": "arXiv:2107.10846v2",
+      "note": "Companion PRD paper detailing DD removal (SMICA/NILC), 48-direction simulation bias calibration, leakage decorrelation, and forecasts for Planck, Simons Observatory, and CMB-S4 (Table I)."
+    }
+  ]
+}

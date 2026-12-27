@@ -1,0 +1,112 @@
+{
+  "additional_sources_count": 14,
+  "all_calculation_checks_passed": true,
+  "card_sources_count": 5,
+  "checked_by_calculation": [
+    {
+      "category": "checked_by_calculation",
+      "check_err": 4.0179914546843645e-18,
+      "computed_metric": "ratio_wrong_to_exact=2.30258509299",
+      "discrepancy_detected": true,
+      "id": "F1",
+      "passes_reproduction": true,
+      "source": "arXiv:2602.05700v1"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "eq21_residual=-H0*(9*C_int*a**18 + 16*Om_k*a**(35/2) + 8*Om_k*a**16)/(6*C_int*a**(39/2) + 16*Om_k*a**19)",
+      "discrepancy_detected": true,
+      "exact_solution_residual": 0,
+      "id": "F2",
+      "passes_reproduction": true,
+      "source": "arXiv:2512.03867v1"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "C_diff_over_anti_aligned_exact=3.310149157",
+      "discrepancy_detected": true,
+      "id": "F3",
+      "passes_reproduction": true,
+      "source": "arXiv:2507.20462v1"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "right_uK2=384.00000, printed_invT02=6.95920e-24",
+      "discrepancy_detected": true,
+      "id": "F4",
+      "passes_reproduction": true,
+      "source": "arXiv:2507.20462v1"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "exact_LCDM_Sc_D1=0.27445 (Chen+25 -0.27, rel=0.01647), D2=0.32419 (Chen+25 -0.33), 5/3*|psi_dec|=0.179205 (Dom+22 -0.18, rel=0.004419)",
+      "discrepancy_detected": true,
+      "id": "F5",
+      "passes_reproduction": true,
+      "source": "arXiv:2207.01569 vs arXiv:2507.20462v1"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "sep_QSO=58.0754deg, sep_LRG=61.0206deg, sep_ELG=131.090deg, vec_diff_QSO=353.401km/s",
+      "discrepancy_detected": true,
+      "id": "F6",
+      "passes_reproduction": true,
+      "source": "arXiv:2608.30914v1"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "iso3D_SMICA_95=2.95207mK (pub <3.6), iso3D_NILC_95=3.03026mK (pub <3.7)",
+      "discrepancy_detected": true,
+      "id": "F7",
+      "passes_reproduction": true,
+      "source": "arXiv:2011.08385v2"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "MD_printed=a**4/H0**2, MD_exact=a",
+      "discrepancy_detected": true,
+      "id": "F8",
+      "passes_reproduction": true,
+      "source": "arXiv:2608.30914v1"
+    },
+    {
+      "category": "checked_by_calculation",
+      "computed_metric": "abs_frac_mismatch_p2_in_LCDM=0.033083441",
+      "discrepancy_detected": true,
+      "id": "C1_RNQ16_LCDM",
+      "passes_reproduction": true,
+      "source": "arXiv:1603.02664v2"
+    }
+  ],
+  "checked_by_calculation_count": 9,
+  "manual_reading_only": [
+    {
+      "id": "M1",
+      "note": "Colloquium reviews NVSS, TGSS, SUMSS, WENSS, RACS-low, VLASS, and CatWISE2020 dipole measurements, reporting ~5.1 sigma (Secrest+22) and ~6.4 sigma weighted Z-score when combined with Wagenveld+23; also explicitly explains why TGSS excess traces flux calibration errors.",
+      "source": "arXiv:2505.23526v2"
+    },
+    {
+      "id": "M2",
+      "note": "Proves equivalence of redshift-integrated kinematic dipole (with vanishing boundary terms) and observed local threshold values (x_tilde, alpha_tilde), bypassing luminosity-function modeling.",
+      "source": "arXiv:2404.07929"
+    },
+    {
+      "id": "M3",
+      "note": "Introduces disjoint multi-cut flux-bin Poisson likelihood with UltraNest nested sampling, reporting higher Bayes factors on non-power-law luminosity functions.",
+      "source": "arXiv:2605.27520v1"
+    },
+    {
+      "id": "M4",
+      "note": "Planck 2013 XXVII first detected CMB Doppler/aberration modulation at 143 and 217 GHz: v = 384 +- 78 (stat) +- 115 (syst) km/s (without DD removal).",
+      "source": "arXiv:1303.5087"
+    },
+    {
+      "id": "M5",
+      "note": "Companion PRD paper detailing DD removal (SMICA/NILC), 48-direction simulation bias calibration, leakage decorrelation, and forecasts for Planck, Simons Observatory, and CMB-S4 (Table I).",
+      "source": "arXiv:2107.10846v2"
+    }
+  ],
+  "manual_reading_only_count": 5,
+  "problem": "PC-000122",
+  "total_sources_opened": 19
+}

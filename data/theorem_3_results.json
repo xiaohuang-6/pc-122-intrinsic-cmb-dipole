@@ -1,0 +1,63 @@
+{
+  "part_a_adiabatic_cancellation": {
+    "anisotropic_stress_cancellation_verified": true,
+    "constant_w_cancellation_verified": true,
+    "pure_MD_adiabatic_Okr3_P1_coeff": "-1/30",
+    "pure_MD_adiabatic_Okr3_P3_coeff": "-1/45",
+    "pure_MD_adiabatic_Okr_coeff": 0,
+    "pure_MD_adiabatic_abs_a10_over_a30": "sqrt(21)/2",
+    "pure_MD_adiabatic_abs_a10_over_a30_num": "2.291287847477920",
+    "universal_SW_plus_ISW_plus_Doppler_residual": 0,
+    "universal_dv_dtau_equals_minus_zeta0_minus_2Psi": true
+  },
+  "part_b_isocurvature_transfer": {
+    "Om_c_over_Om_m": "0.84259080681453",
+    "RD_MD_D1_coeff_Sc": "-0.27502488313163",
+    "RD_MD_D1_coeff_Sm": "-0.32640384977778",
+    "RD_MD_D2_coeff_Sc": "-0.32791741927645",
+    "RD_MD_D2_coeff_Sm": "-0.38917754220006",
+    "RD_MD_Doppler_coeff_Sm": "0.067598373503187",
+    "RD_MD_ISW_coeff_Sm": "-0.13878289059364",
+    "RD_MD_SW_coeff_Sm": "-0.25521933268733",
+    "kodama_sasaki_closed_form": "-(16 + 8y - 2y^2 + y^3 - 16*sqrt(1+y)) / (5 y^3)",
+    "ks_lim_y0": "0",
+    "ks_lim_yinf": "-1/5",
+    "ks_ode_residual": 0,
+    "ks_transfer_ratio_to_MD": "0.63804833171832",
+    "ks_y0_slope": "-1/8",
+    "psi_ks_at_dec": "-0.12760966634366",
+    "pure_MD_D1_coeff_Sc": "-0.28086360227151",
+    "pure_MD_D1_coeff_Sm": "-0.33333333333333",
+    "pure_MD_D2_coeff_Sc": "-0.33703632272581",
+    "pure_MD_D2_coeff_Sm": "-0.40000000000000",
+    "ratio_MD_D1_Sc_to_Domenech22_0.18": "1.56035334595",
+    "ratio_RDMD_D1_Sc_to_Chen25_0.27": "1.01861067827",
+    "ratio_RDMD_D1_Sc_to_Domenech22_0.18": "1.52791601740",
+    "y_dec": "3.1164069660862"
+  },
+  "part_c_bounds_and_bianchi": {
+    "bianchiV_beta_bound_Bunn96": "1.51528293408e-10",
+    "bianchiV_beta_bound_Planck_open2sig_Saadeh16": "1.19313497543e-13",
+    "bianchiV_beta_bound_Saadeh16": "1.51528293408e-13",
+    "bianchiV_exact_sol_res": 0,
+    "bianchiV_martin25_eq21_is_exact": false,
+    "bianchiV_martin25_eq21_res": "-H0*(9*C_int*a**18 + 16*Om_k*a**(35/2) + 8*Om_k*a**16)/(6*C_int*a**(39/2) + 16*Om_k*a**19)",
+    "chen25_C2_iso_bound_reproduced": "5.41344642947e-11",
+    "chen25_D2_formula_printed_invT02": "6.959198537e-24",
+    "chen25_D2_formula_right_uK2": "384.0000000",
+    "chen25_eq_Ckin_minus_Cin": "5.03728224000e-6",
+    "chen25_vs_exact_ratio": "3.310149157",
+    "exact_anti_aligned_C1": "1.52176896000e-6",
+    "observed_C1_CMB": "1.52169494490e-6",
+    "single_mode_D2_max_from_C2_384uK2": "1.39231738710e-5",
+    "single_mode_max_S2_over_S1sq_Domenech22": "0.835390432262",
+    "single_mode_max_S2_over_S1sq_MD": "1.71891035445",
+    "vector_inequality_dk_di_dobs": [
+      "0.0026585000",
+      "0.0014249000",
+      "0.0012335700"
+    ]
+  },
+  "precision_dps": 80,
+  "theorem": "Theorem 3: Universal Superhorizon Adiabatic Cancellation, Exact Isocurvature Transfer, Quadrupole Bounds & Tilted Bianchi V Audit"
+}

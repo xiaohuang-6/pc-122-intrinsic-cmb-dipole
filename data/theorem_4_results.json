@@ -1,0 +1,179 @@
+{
+  "part_a_bayesian_and_priors": {
+    "joint_CMB_LSS_dint_post_mean_kms": "264.6686404",
+    "joint_CMB_LSS_dint_post_sigma_kms": "67.25581032",
+    "joint_CMB_LSS_internal_chi2_3_under_H2": "17.80559944",
+    "joint_CMB_LSS_ln_BF_LCDM0.02mK_vs_kinematic": "0.006671699185",
+    "joint_CMB_LSS_ln_BF_free1.5mK_vs_kinematic": "3.717049581",
+    "lss_cmb_3d_diff_kms": "497.1604040",
+    "lss_cmb_angular_sep_deg": "27.09294183",
+    "lss_cmb_chi2_3_approx": "32.65536626",
+    "nilc_analysis": {
+      "chi2_3_null_dint0": "0.8065525243",
+      "dint_mean_kms": "95.76834515",
+      "dint_mean_mK": "0.8706513535",
+      "dint_sigma_per_axis_mK": "0.9694556635",
+      "fq21_reported_95_mK": "<3.7",
+      "ln_BF_LCDM_0.02mK_vs_null": "-0.0004667054780",
+      "ln_BF_free_1.5mK_vs_null": "-1.548563372",
+      "lss_797_vs_aberration_chi2_3": "18.43868975",
+      "map": "NILC",
+      "q95_flat_cartesian_mK": "3.030260075",
+      "q95_flat_radial_mK": "2.157514276",
+      "q95_full_Ld_cartesian_mK": "3.293520568",
+      "sA_tot_kms": "100.4987562",
+      "sD_tot_kms": "140.3566885",
+      "sL_per_axis_kms": "35.65556280"
+    },
+    "smica_analysis": {
+      "chi2_3_null_dint0": "0.6364498424",
+      "dint_mean_kms": "84.58453469",
+      "dint_mean_mK": "0.7689768420",
+      "dint_sigma_per_axis_mK": "0.9638982003",
+      "fq21_reported_95_mK": "<3.6",
+      "ln_BF_LCDM_0.02mK_vs_null": "-0.0005087028534",
+      "ln_BF_free_1.5mK_vs_null": "-1.619982955",
+      "lss_797_vs_aberration_chi2_3": "17.80559944",
+      "map": "SMICA",
+      "q95_flat_cartesian_mK": "2.952067010",
+      "q95_flat_radial_mK": "2.091135554",
+      "q95_full_Ld_cartesian_mK": "3.220519500",
+      "sA_tot_kms": "99.84988733",
+      "sD_tot_kms": "140.6022759",
+      "sL_per_axis_kms": "35.65556280"
+    },
+    "sympy_bayes_factor_verified": true,
+    "sympy_marginalization_verified": true
+  },
+  "part_b_desi_dr1_audit": {
+    "desi_dr1_tracers": [
+      {
+        "ang_sep_from_CMB_deg": "62.51587878",
+        "b_deg": "20.57",
+        "chi2_3d_naive_dt68": "7.2719273",
+        "chi2_3d_rayleigh": "15.967717",
+        "chi2_amp_1d": "10.930091",
+        "dir_sigma_naive_sep_over_dt68": "1.0268705",
+        "dir_sigma_rayleigh": "1.5501558",
+        "dtheta68_deg": "60.88",
+        "l_deg": "335.37",
+        "tracer": "BGS",
+        "v_kms": "118.41",
+        "vec_diff_from_CMB_kms": "332.2182886",
+        "vec_kms": [
+          "100.7742908",
+          "-46.20191351",
+          "41.60352881"
+        ]
+      },
+      {
+        "ang_sep_from_CMB_deg": "61.02059580",
+        "b_deg": "52.79",
+        "chi2_3d_naive_dt68": "21.042379",
+        "chi2_3d_rayleigh": "39.578613",
+        "chi2_amp_1d": "10.811904",
+        "dir_sigma_naive_sep_over_dt68": "3.2912943",
+        "dir_sigma_rayleigh": "4.9685121",
+        "dtheta68_deg": "18.54",
+        "l_deg": "158.21",
+        "tracer": "LRG",
+        "v_kms": "262.61",
+        "vec_diff_from_CMB_kms": "334.1018095",
+        "vec_kms": [
+          "-147.4633847",
+          "58.95129339",
+          "209.1490073"
+        ]
+      },
+      {
+        "ang_sep_from_CMB_deg": "131.0895569",
+        "b_deg": "-73.09",
+        "chi2_3d_naive_dt68": "239.07008",
+        "chi2_3d_rayleigh": "254.92745",
+        "chi2_amp_1d": "23.707022",
+        "dir_sigma_naive_sep_over_dt68": "6.3604831",
+        "dir_sigma_rayleigh": "9.6017356",
+        "dtheta68_deg": "20.61",
+        "l_deg": "337.03",
+        "tracer": "ELG",
+        "v_kms": "220.05",
+        "vec_diff_from_CMB_kms": "540.5177289",
+        "vec_kms": [
+          "58.93070311",
+          "-24.97819181",
+          "-210.5356613"
+        ]
+      },
+      {
+        "ang_sep_from_CMB_deg": "58.07537307",
+        "b_deg": "17.03",
+        "chi2_3d_naive_dt68": "12.288012",
+        "chi2_3d_rayleigh": "15.415097",
+        "chi2_amp_1d": "0.052591178",
+        "dir_sigma_naive_sep_over_dt68": "1.8075124",
+        "dir_sigma_rayleigh": "2.7286066",
+        "dtheta68_deg": "32.13",
+        "l_deg": "203.19",
+        "tracer": "QSO",
+        "v_kms": "357.95",
+        "vec_diff_from_CMB_kms": "353.4009079",
+        "vec_kms": [
+          "-314.6016813",
+          "-134.7734628",
+          "104.8336701"
+        ]
+      }
+    ],
+    "lrg_elg_qso_common_fit_amp_kms": "183.6016883",
+    "lrg_elg_qso_common_fit_vec_kms": [
+      "-177.3765569",
+      "-16.58663482",
+      "-44.40743810"
+    ],
+    "lrg_elg_qso_internal_chi2_6dof_rayleigh": "129.7278752",
+    "n_namaster_C0_C1_formula_exact": true,
+    "schur_polar_cap_cond_formula": "(3 - 2*f_sky) / f_sky",
+    "schur_polar_cap_sigma_z_scaling": "f_sky^(-3/2)",
+    "schur_polar_cap_table": [
+      {
+        "Var_xy_schur": "0.333333333333",
+        "Var_z_schur": "0.333333333333",
+        "cond_S": "1.00000000000",
+        "f_sky": "1.0",
+        "sigma_z_inflation_vs_fullsky": "1.00000000000"
+      },
+      {
+        "Var_xy_schur": "0.374733333333",
+        "Var_z_schur": "0.177633333333",
+        "cond_S": "2.10958904110",
+        "f_sky": "0.73",
+        "sigma_z_inflation_vs_fullsky": "1.60330338625"
+      },
+      {
+        "Var_xy_schur": "0.333333333333",
+        "Var_z_schur": "0.0833333333333",
+        "cond_S": "4.00000000000",
+        "f_sky": "0.50",
+        "sigma_z_inflation_vs_fullsky": "2.82842712475"
+      },
+      {
+        "Var_xy_schur": "0.262933333333",
+        "Var_z_schur": "0.0385333333333",
+        "cond_S": "6.82352941176",
+        "f_sky": "0.34",
+        "sigma_z_inflation_vs_fullsky": "5.04407603360"
+      },
+      {
+        "Var_xy_schur": "0.173333333333",
+        "Var_z_schur": "0.0133333333333",
+        "cond_S": "13.0000000000",
+        "f_sky": "0.20",
+        "sigma_z_inflation_vs_fullsky": "11.1803398875"
+      }
+    ],
+    "weight_efficiency_var_inflation_U_1_2.5": "1.22011834320",
+    "wu_xia_qso_sep_check_deg": "58.07537307"
+  },
+  "precision_dps": 80,
+  "theorem": "Theorem 4: Exact 3D Vector Bayesian Inference, Prior Audit, Joint CMB+LSS Bayes Factors, DESI DR1 Audit & Schur Conditioning"
+}

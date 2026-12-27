@@ -1,0 +1,239 @@
+{
+  "part_a_passband_and_slope": {
+    "broken_pl_frac_Dkin_error_if_Tph_uncorrected": "0.002979080659161627",
+    "mag_slope_2602_05700_ratio": "2.30258509299404568",
+    "mag_slope_2602_05700_symbolic": "xp*log(10)",
+    "mag_slope_exact_check_symbolic": "xp",
+    "mag_slope_exact_factor": "2.5 / ln(10) = 1.08573620475812957",
+    "power_law_exact_match_alphas": [
+      "0",
+      "1",
+      "5/4",
+      "2"
+    ],
+    "spectra_cases": [
+      {
+        "alpha_E_wrong_Tph": "1.26000000000000000",
+        "alpha_ph_exact": "1.26000000000000000",
+        "delta_alpha": "0e-30",
+        "ibp_err": "6.524e-31",
+        "name": "pure_power_law_alpha_1.26"
+      },
+      {
+        "alpha_E_wrong_Tph": "1.47921267715325292",
+        "alpha_ph_exact": "1.46870573733201463",
+        "delta_alpha": "0.01050693982123829",
+        "ibp_err": "6.876e-31",
+        "name": "broken_power_law_0.5_to_2.5"
+      },
+      {
+        "alpha_E_wrong_Tph": "-0.190661275441777370",
+        "alpha_ph_exact": "-0.169444548675069904",
+        "delta_alpha": "-0.02121672676670747",
+        "ibp_err": "6.076e-30",
+        "name": "power_law_1.06_plus_edge_gaussian_line",
+        "shift_from_1.06_exact_ph": "-1.229444548675070",
+        "shift_from_1.06_thin_edge_formula": "-0.8921331903299389"
+      }
+    ]
+  },
+  "part_b_finite_beta_and_curvature": {
+    "dipole_O3_coeff_p": "-p*(p - 3)*(p + 1)/15",
+    "finite_bin_bias_formula": "x_hat = x + (ln(k)/2)*x' + ((ln(k))^2/6)*x'' + O(ln(k)^3)",
+    "monopole_O2_eb_verified": true,
+    "non_power_law_curvature_Obeta3_coeff": "-(alpha + 1)**2*(4*alpha*x*xp - 3*alpha*xpp + 4*x*xp + 2*xp - 3*xpp)/30",
+    "octupole_O3_coeff_p": "beta**3*p*(p + 1)*(p + 2)/15",
+    "quadrupole_O2_coeff_p": "beta**2*p*(p + 1)/3",
+    "schechter_alpha_0.7_rows": [
+      {
+        "delta_D_curv_Obeta3": "-1.86666115949e-10",
+        "frac_Dkin_bias_1decade": "0.84337982686706",
+        "t_S_over_Sstar": "0.5",
+        "x_1decade_fit": "2.1621338593879",
+        "x_local": "0.65004031325858",
+        "xp_dx_dlnS": "0.55256047151303",
+        "xpp_d2x_dlnS2": "0.50386510166660"
+      },
+      {
+        "delta_D_curv_Obeta3": "-1.07720856444e-9",
+        "frac_Dkin_bias_1decade": "1.2703256907466",
+        "t_S_over_Sstar": "1.0",
+        "x_1decade_fit": "4.1460864870034",
+        "x_local": "1.1867397301454",
+        "xp_dx_dlnS": "1.0523292680619",
+        "xpp_d2x_dlnS2": "0.99524339264370"
+      },
+      {
+        "delta_D_curv_Obeta3": "-4.88111024606e-9",
+        "frac_Dkin_bias_1decade": "1.7409911838559",
+        "t_S_over_Sstar": "2.0",
+        "x_1decade_fit": "8.0779246718633",
+        "x_local": "2.2211747697698",
+        "xp_dx_dlnS": "2.0460901571611",
+        "xpp_d2x_dlnS2": "1.9871809236721"
+      },
+      {
+        "delta_D_curv_Obeta3": "-1.13705825487e-8",
+        "frac_Dkin_bias_1decade": "1.9988642771088",
+        "t_S_over_Sstar": "3.0",
+        "x_1decade_fit": "11.996887257653",
+        "x_local": "3.2387164084400",
+        "xp_dx_dlnS": "3.0402362348866",
+        "xpp_d2x_dlnS2": "2.9842333933632"
+      }
+    ]
+  },
+  "part_c_multicut_fisher_theorem": {
+    "cauchy_schwarz_exact_identity": "F_multicut - F_single = (N_tot/3) * Var_f(kappa) * I_3 >= 0",
+    "double_power_law_0.8_2.2": {
+      "F_multi_norm": "13.419673176374",
+      "F_single_norm": "13.198166182560",
+      "cuts": [
+        "0.2",
+        "0.5",
+        "1.0",
+        "2.0",
+        "5.0"
+      ],
+      "f_bins": [
+        "0.6149719771",
+        "0.2325594635",
+        "0.1043400566",
+        "0.04012850287",
+        "0.008000000000"
+      ],
+      "kappa_bins": [
+        "3.357241108",
+        "3.711531421",
+        "4.370500710",
+        "5.088956872",
+        "5.617071955"
+      ],
+      "kappa_single": "3.6329280453320",
+      "rel_fisher_gain": "0.016783164475322",
+      "snr_boost_factor": "1.0083566653101"
+    },
+    "dpl_2cut_split_scan": [
+      {
+        "S_split": "0.4",
+        "rel_fisher_gain": "0.0066862548728773"
+      },
+      {
+        "S_split": "0.7",
+        "rel_fisher_gain": "0.012266256461258"
+      },
+      {
+        "S_split": "1.0",
+        "rel_fisher_gain": "0.013415202466373"
+      },
+      {
+        "S_split": "1.5",
+        "rel_fisher_gain": "0.011628792391154"
+      },
+      {
+        "S_split": "2.0",
+        "rel_fisher_gain": "0.0091306106292083"
+      },
+      {
+        "S_split": "3.0",
+        "rel_fisher_gain": "0.0055218601659026"
+      },
+      {
+        "S_split": "5.0",
+        "rel_fisher_gain": "0.0024055315584465"
+      }
+    ],
+    "pure_power_law": {
+      "F_multi_norm": "21.390625000000",
+      "F_single_norm": "21.390625000000",
+      "cuts": [
+        "1",
+        "2",
+        "5"
+      ],
+      "f_bins": [
+        "0.6464466094",
+        "0.2641106715",
+        "0.08944271910"
+      ],
+      "kappa_bins": [
+        "4.625000000",
+        "4.625000000",
+        "4.625000000"
+      ],
+      "kappa_single": "4.6250000000000",
+      "rel_fisher_gain": "0e-79",
+      "snr_boost_factor": "1.0000000000000"
+    },
+    "schechter_s0.7": {
+      "F_multi_norm": "8.5402486885470",
+      "F_single_norm": "6.4175011455140",
+      "cuts": [
+        "0.2",
+        "0.5",
+        "1.0",
+        "2.0",
+        "4.0"
+      ],
+      "f_bins": [
+        "0.3404532458",
+        "0.3035843329",
+        "0.2423035294",
+        "0.1005981503",
+        "0.01306074160"
+      ],
+      "kappa_bins": [
+        "1.362607844",
+        "2.036300141",
+        "3.227643481",
+        "5.426184513",
+        "9.436839250"
+      ],
+      "kappa_single": "2.5332787342719",
+      "rel_fisher_gain": "0.33077478209986",
+      "snr_boost_factor": "1.1535921212022"
+    },
+    "telescoping_conservation_verified": true
+  },
+  "part_d_boundary_and_eddington": {
+    "boundary_theorem_formula": "D_kin^[z1,z2]/beta = 2 + <x(1+alpha)> + [(1+z2)f(z2) - (1+z1)f(z1)] / int_{z1}^{z2} f(z) dz",
+    "boundary_theorem_symbolic_verified": true,
+    "eddington_example_alpha_shift": "0.010822234423109",
+    "eddington_example_count_boost": "1.0346777632985",
+    "eddington_example_frac_Dkin_shift": "0.0034706660093791",
+    "eddington_example_sigma_lnS": "0.13815510557964",
+    "eddington_example_sigma_mag": "0.15000000",
+    "eddington_theorem_alpha_shift": "alpha_tilde_obs = alpha(S_*) - c_a * x * sigma_lnS^2",
+    "eddington_theorem_count_boost": "exp(sig_pos**2*xs**2/2)",
+    "eddington_theorem_mean_lnS_shift": "-sig_pos**2*xs",
+    "gaussian_shell_rows": [
+      {
+        "boundary_term_over_beta": "-0.0088756779744979",
+        "check_err": "3.875e-35",
+        "z_shell": "[0.0, 5.0]"
+      },
+      {
+        "boundary_term_over_beta": "4.3780485479661",
+        "check_err": "2.927e-36",
+        "z_shell": "[0.8, 1.3]"
+      },
+      {
+        "boundary_term_over_beta": "0.94779568543674",
+        "check_err": "2.847e-34",
+        "z_shell": "[1.3, 1.7]"
+      },
+      {
+        "boundary_term_over_beta": "-3.4190668985674",
+        "check_err": "2.839e-32",
+        "z_shell": "[1.7, 2.1]"
+      },
+      {
+        "boundary_term_over_beta": "5.2764209990132",
+        "check_err": "1.129e-35",
+        "z_shell": "[0.9, 1.0]"
+      }
+    ]
+  },
+  "precision_dps": 80,
+  "theorem": "Theorem 2: Generalized Ellis-Baldwin Formula (Passbands, Slope, Curvature, Multi-Cut Fisher, Sharp Boundaries & Eddington Noise)"
+}
