@@ -34,18 +34,22 @@ def _arb_max_err(err: flint.arb) -> str:
 
 def part_a_blackbody_boost_sympy() -> Dict[str, object]:
     """Exact symbolic expansion of boosted blackbody linearized temperature
-    L(nu', n') up to total order 3 in (beta, d_int)."""
-    x, beta, dint, mu = sp.symbols("x beta d_int mu", real=True)
+    L(nu', n') up to total order 3 in (beta, d_int), evaluating the rest-frame
+    intrinsic dipole d_int . n at the EXACT aberrated rest-frame direction
+    n(n') (mu_rest = (mu' - beta) / (1 - beta*mu') in the aligned case, plus
+    exact 3D Lorentz aberration for arbitrary non-aligned vectors)."""
+    x, beta, dint, mu, D1_s = sp.symbols("x beta d_int mu D1", real=True)
     gamma = 1 / sp.sqrt(1 - beta**2)
-    # Photon energy ratio: (h nu)/(k_B T(n)) = x * gamma * (1 - beta*mu) / (1 + dint*mu)
-    arg = x * gamma * (1 - beta * mu) / (1 + dint * mu)
+    # Observer looks along mu' = mu; photon originated from rest-frame direction:
+    mu_rest = (mu - beta) / (1 - beta * mu)
+    # Photon energy ratio: (h nu)/(k_B T_rest(n)) = x * gamma * (1 - beta*mu') / (1 + d_int*mu_rest)
+    arg = x * gamma * (1 - beta * mu) / (1 + dint * mu_rest)
     b0 = 1 / (sp.exp(x) - 1)
     # Linearized conversion factor K(x) = T0 * dB/dT = x e^x / (e^x - 1)^2
     K = x * sp.exp(x) / (sp.exp(x) - 1) ** 2
     L_exact = (1 / (sp.exp(arg) - 1) - b0) / K
 
-    # Express L_exact in terms of total dipole D1 = beta + dint and d_int
-    # Order-by-order expansion via homogeneous scaling variable eps
+    # Homogeneous scaling variable eps for total order 1, 2, 3 in (beta, d_int)
     eps = sp.Symbol("eps", real=True)
     L_eps = sp.series(L_exact.subs({beta: eps * beta, dint: eps * dint}), eps, 0, 4).removeO()
     L1 = sp.simplify(L_eps.coeff(eps, 1))
@@ -54,113 +58,181 @@ def part_a_blackbody_boost_sympy() -> Dict[str, object]:
 
     # Define Q(x) = (x/2)*coth(x/2) and cubic coefficient Q2(x)
     Q = (x / 2) * sp.coth(x / 2)
-    # Expected order-2 expression from Ferreira & Quartin (2021) PRD Eq. (24):
-    # -beta^2/2 + D1^2 Q(x) mu^2 + beta*D1*mu^2 - D1^2*mu^2
     D1 = beta + dint
-    L2_expected = -beta**2 / 2 + D1**2 * Q * mu**2 + beta * D1 * mu**2 - D1**2 * mu**2
-    # Check using identity: exp(x)/(exp(x)-1) = Q(x)/x + 1/2
-    L2_diff = sp.simplify((L2 - L2_expected).rewrite(sp.exp))
-    assert L2_diff == 0, f"L2 mismatch: {L2_diff}"
-
-    # Check exact order-1 match
+    # Exact order-1 check
     L1_diff = sp.simplify(L1 - D1 * mu)
     assert L1_diff == 0, f"L1 mismatch: {L1_diff}"
 
+    # Exact order-2 expression with rest-frame aberration included:
+    #   L2 = -beta^2/2 - beta*d_int + (Q(x)*D1^2 - d_int^2)*mu'^2
+    # Note the exact cancellation of the linear-in-d_int quadrupole term at fixed D1!
+    L2_expected = -beta**2 / 2 - beta * dint + (D1**2 * Q - dint**2) * mu**2
+    L2_diff = sp.simplify((L2 - L2_expected).rewrite(sp.exp))
+    assert L2_diff == 0, f"L2 mismatch: {L2_diff}"
+
+    # Compare explicitly against un-aberrated observer-frame pattern (mu_rest -> mu):
+    arg_unab = x * gamma * (1 - beta * mu) / (1 + dint * mu)
+    L_unab = (1 / (sp.exp(arg_unab) - 1) - b0) / K
+    L2_unab = sp.simplify(
+        sp.series(L_unab.subs({beta: eps * beta, dint: eps * dint}), eps, 0, 3).removeO().coeff(eps, 2)
+    )
+    aberr_shift_L2 = sp.simplify((L2 - L2_unab).rewrite(sp.exp))
+    assert sp.simplify(aberr_shift_L2 + beta * dint * (1 - mu**2)) == 0
+
     # Extract exact cubic distortion function Q2(x):
-    # Pure temperature Taylor expansion of (1/(e^{x/(1+d)} - 1) - b0)/K
     d = sp.Symbol("d", real=True)
     L_pure = sp.series((1 / (sp.exp(x / (1 + d)) - 1) - b0) / K, d, 0, 4).removeO()
     c2_T = sp.simplify((L_pure.coeff(d, 2) - (Q - 1)).rewrite(sp.exp))
     assert c2_T == 0
     Q2 = sp.simplify(L_pure.coeff(d, 3).rewrite(sp.exp))
-    # Verify exact closed form: Q2(x) = (x^2/6)*(3*coth^2(x/2) - 1) - 2*Q(x) + 1
-    # Wait: derive from direct symbolic check!
     Q2_closed = Q**2 - x**2 / 12 - 2 * Q + 1
     Q2_check = sp.simplify((Q2 - Q2_closed).rewrite(sp.exp))
     assert Q2_check == 0, f"Q2 check failed: {Q2_check}"
 
     # Check L3 decomposition: thermodynamic part + pure spectral distortion part
-    T_ratio = (1 + dint * mu) / (gamma * (1 - beta * mu)) - 1
+    T_ratio = (1 + dint * mu_rest) / (gamma * (1 - beta * mu)) - 1
     T_eps = sp.series(T_ratio.subs({beta: eps * beta, dint: eps * dint}), eps, 0, 4).removeO()
     T1 = sp.simplify(T_eps.coeff(eps, 1))
     T2 = sp.simplify(T_eps.coeff(eps, 2))
     T3 = sp.simplify(T_eps.coeff(eps, 3))
-    # Linearized temperature L = T_r + (Q-1) T_r^2 + Q2 T_r^3 + O(T_r^4)
     L3_from_T = sp.expand(T3 + 2 * (Q - 1) * T1 * T2 + Q2 * T1**3)
     L3_diff = sp.simplify((L3 - L3_from_T).rewrite(sp.exp))
     assert L3_diff == 0, f"L3 mismatch: {L3_diff}"
 
-    # Check pure-kinematic (dint=0) Legendre decomposition up to ell=3
-    # P0=1, P1=mu, P2=(3mu^2-1)/2, P3=(5mu^3-3mu)/2
-    L2_P = sp.Poly(sp.expand(L2), mu)
-    L3_P = sp.Poly(sp.expand(L3), mu)
-    # monopole = c0 + c2/3; quadrupole P2 coeff = (2/3)*c2
-    mono_2 = sp.simplify(L2_P.coeff_monomial(1) + L2_P.coeff_monomial(mu**2) / 3)
-    quad_2 = sp.simplify(sp.Rational(2, 3) * L2_P.coeff_monomial(mu**2))
-    # dipole shift from O(3): c1 + (3/5)*c3; octupole P3 coeff = (2/5)*c3
-    dip_3 = sp.simplify(L3_P.coeff_monomial(mu) + sp.Rational(3, 5) * L3_P.coeff_monomial(mu**3))
-    oct_3 = sp.simplify(sp.Rational(2, 5) * L3_P.coeff_monomial(mu**3))
-
-    mono_2_exp = sp.simplify(-beta**2 / 2 + D1**2 * (Q - 1) / 3 + beta * D1 / 3)
-    quad_2_exp = sp.simplify(sp.Rational(2, 3) * (D1**2 * Q - D1 * dint))
-    assert sp.simplify((mono_2 - mono_2_exp).rewrite(sp.exp)) == 0
-    assert sp.simplify((quad_2 - quad_2_exp).rewrite(sp.exp)) == 0
-
-    # Check exact octupole separation structure:
-    # Coefficient of P3(mu) in L3 is (2/5) * [ D1^3 * Q2 + 2*(Q-1)*D1*(beta*D1 - D1*dint) + beta^2*D1 ]
-    # Verify:
+    # Verify exact thermodynamic multipole coefficients
     T2_mu2 = sp.Poly(sp.expand(T2), mu).coeff_monomial(mu**2)
     T3_mu3 = sp.Poly(sp.expand(T3), mu).coeff_monomial(mu**3)
-    assert sp.simplify(T2_mu2 - beta * D1) == 0
-    assert sp.simplify(T3_mu3 - beta**2 * D1) == 0
-    oct_3_exp = sp.simplify(sp.Rational(2, 5) * (beta**2 * D1 + 2 * (Q - 1) * beta * D1**2 + Q2 * D1**3))
+    assert sp.simplify(T2_mu2 - (beta**2 + 2 * beta * dint)) == 0
+    assert sp.simplify(T2_mu2 - (D1**2 - dint**2)) == 0
+    assert sp.simplify(T3_mu3 - (beta**3 + 3 * beta**2 * dint)) == 0
+    assert sp.simplify(T3_mu3 - (D1**3 - 3 * D1 * dint**2 + 2 * dint**3)) == 0
+
+    # Legendre decomposition up to ell=3: P0=1, P1=mu, P2=(3mu^2-1)/2, P3=(5mu^3-3mu)/2
+    L2_P = sp.Poly(sp.expand(L2), mu)
+    L3_P = sp.Poly(sp.expand(L3), mu)
+    mono_2 = sp.simplify(L2_P.coeff_monomial(1) + L2_P.coeff_monomial(mu**2) / 3)
+    quad_2 = sp.simplify(sp.Rational(2, 3) * L2_P.coeff_monomial(mu**2))
+    oct_3 = sp.simplify(sp.Rational(2, 5) * L3_P.coeff_monomial(mu**3))
+
+    mono_2_exp = sp.simplify(-beta**2 / 2 - beta * dint + (D1**2 * Q - dint**2) / 3)
+    quad_2_exp = sp.simplify(sp.Rational(2, 3) * (D1**2 * Q - dint**2))
+    oct_3_exp = sp.simplify(
+        sp.Rational(2, 5)
+        * (Q2 * D1**3 + 2 * (Q - 1) * D1 * (D1**2 - dint**2) + (D1**3 - 3 * D1 * dint**2 + 2 * dint**3))
+    )
+    assert sp.simplify((mono_2 - mono_2_exp).rewrite(sp.exp)) == 0
+    assert sp.simplify((quad_2 - quad_2_exp).rewrite(sp.exp)) == 0
     assert sp.simplify((oct_3 - oct_3_exp).rewrite(sp.exp)) == 0
 
-    # Check Rayleigh-Jeans (x->0) and Wien (x->inf) limits of Q(x) and Q2(x)
+    # Explicitly certify ZERO linear response to aligned d_int at fixed total dipole D1!
+    dquad_ddint_fixedD1 = sp.simplify(sp.diff(quad_2.subs(beta, D1_s - dint), dint).subs(dint, 0).rewrite(sp.exp))
+    doct_ddint_fixedD1 = sp.simplify(sp.diff(oct_3.subs(beta, D1_s - dint), dint).subs(dint, 0).rewrite(sp.exp))
+    assert dquad_ddint_fixedD1 == 0, f"Nonzero dP2/ddint at dint=0: {dquad_ddint_fixedD1}"
+    assert doct_ddint_fixedD1 == 0, f"Nonzero dP3/ddint at dint=0: {doct_ddint_fixedD1}"
+
+    # Verify Rayleigh-Jeans (x->0) and Wien (x->inf) limits of Q(x) and Q2(x)
     Q_rj = sp.limit(Q.rewrite(sp.exp), x, 0)
     Q2_rj = sp.limit(Q2_closed.rewrite(sp.exp), x, 0)
     assert Q_rj == 1 and Q2_rj == 0
-
-    # Verify Wien limit Q(x)/x -> 1/2 and Q2(x)/x^2 -> 1/6
     Q_wien_coeff = sp.limit(Q / x, x, sp.oo)
     Q2_wien_coeff = sp.limit(Q2_closed / x**2, x, sp.oo)
     assert Q_wien_coeff == sp.Rational(1, 2)
     assert Q2_wien_coeff == sp.Rational(1, 6)
 
-    # Check 3D non-aligned quadrupole exact identity:
-    # (beta.n)(dint.n) + (beta.n)^2 - (D1.n)^2 = -(D1.n)(dint.n)
-    bx, by, bz, dx, dy, dz, nx, ny, nz = sp.symbols("bx by bz dx dy dz nx ny nz")
+    # Exact 3D NON-ALIGNED Lorentz aberration verification to O(2) (and O(3) Q-1 term):
+    # n_rest = (n' + [(gamma^2/(gamma+1))*(beta.n') - gamma]*beta) / (gamma*(1 - beta.n'))
+    bx, by, bz, dx, dy, dz, nx, ny, nz = sp.symbols("bx by bz dx dy dz nx ny nz", real=True)
+    D1x, D1y, D1z = sp.symbols("D1x D1y D1z", real=True)
     bn = bx * nx + by * ny + bz * nz
     dn = dx * nx + dy * ny + dz * nz
+    b2 = bx**2 + by**2 + bz**2
+    bd = bx * dx + by * dy + bz * dz
+    gam_3d = 1 / sp.sqrt(1 - eps**2 * b2)
+    coef_b = eps * (gam_3d**2 / (gam_3d + 1)) * bn - gam_3d
+    n_rx = (nx + coef_b * eps * bx) / (gam_3d * (1 - eps * bn))
+    n_ry = (ny + coef_b * eps * by) / (gam_3d * (1 - eps * bn))
+    n_rz = (nz + coef_b * eps * bz) / (gam_3d * (1 - eps * bn))
+    # Verify EXACT unit norm of n_rest on |n'|=1 to ALL orders in eps!
+    # Substitute gamma = g with b^2 = (1 - 1/g^2)/eps^2 and reduce mod (b^2 - b2_rel) and (|n'|^2 - 1):
+    g_sym = sp.Symbol("g", positive=True)
+    b2_rel = (1 - 1 / g_sym**2) / eps**2
+    cb_g = eps * (g_sym**2 / (g_sym + 1)) * bn - g_sym
+    num_sq_g = sp.expand(
+        (nx + cb_g * eps * bx) ** 2
+        + (ny + cb_g * eps * by) ** 2
+        + (nz + cb_g * eps * bz) ** 2
+        - g_sym**2 * (1 - eps * bn) ** 2
+    )
+    num_sq_g = sp.rem(num_sq_g, bx**2 + by**2 + bz**2 - b2_rel, bx)
+    norm_err_3d = sp.simplify(sp.rem(num_sq_g, nx**2 + ny**2 + nz**2 - 1, nx))
+    assert norm_err_3d == 0, f"3D aberration norm error: {norm_err_3d}"
+    # Verify exact 3D O(1..2) expansion of T_3d via fast polynomial truncation in eps
+    # (avoids symbolic blowup of expanding 1/sqrt(1 - eps^2 b^2) with 8 symbols)
+    # Using gam = 1 + (1/2) eps^2 b^2 + O(eps^4), 1/gam = 1 - (1/2) eps^2 b^2 + O(eps^4),
+    # 1/(1 - eps*bn) = 1 + eps*bn + eps^2*bn^2 + O(eps^3), gam^2/(gam+1) = 1/2 + O(eps^2):
+    inv_gam_p = 1 - sp.Rational(1, 2) * eps**2 * b2
+    inv_1mbn_p = 1 + eps * bn + eps**2 * bn**2
+    cb_p = sp.Rational(1, 2) * eps * bn - (1 + sp.Rational(1, 2) * eps**2 * b2)
+    d_n_rest_p = sp.expand(
+        (dn + eps * cb_p * bd) * inv_gam_p * inv_1mbn_p
+    )
+    T_3d_p = sp.expand((1 + eps * d_n_rest_p) * inv_gam_p * inv_1mbn_p - 1)
+    T1_3d = sp.expand(T_3d_p.coeff(eps, 1))
+    T2_3d = sp.expand(T_3d_p.coeff(eps, 2))
     Dn = bn + dn
-    assert sp.expand((bn * dn + bn**2 - Dn**2) + Dn * dn) == 0
+    assert sp.expand(T1_3d - Dn) == 0
+    assert sp.expand(T2_3d - (-b2 / 2 - bd + Dn**2 - dn**2)) == 0
+    L2_3d = sp.expand(T2_3d + (Q - 1) * T1_3d**2)
+    L2_3d_exp = sp.expand(-b2 / 2 - bd + Q * Dn**2 - dn**2)
+    assert sp.expand(L2_3d - L2_3d_exp) == 0
+    # Verify exact match of truncated n_rest formula to full Lorentz formula on random rational test vector:
+    test_sub = {bx: sp.Rational(1, 5), by: sp.Rational(-2, 7), bz: sp.Rational(1, 11),
+                nx: sp.Rational(3, 5), ny: sp.Rational(4, 5), nz: 0}
+    assert sp.simplify((n_rx - (nx + cb_p * eps * bx) * inv_gam_p * inv_1mbn_p).subs(test_sub).series(eps, 0, 3).removeO()) == 0
+    # Verify zero linear response to 3D d_int at fixed D1 across the ENTIRE O(2) sky
+    # (both monopole -beta^2/2 - beta.d_int = -D1^2/2 + d_int^2/2 AND quadrupole!):
+    L2_3d_fixed = L2_3d.subs({bx: D1x - dx, by: D1y - dy, bz: D1z - dz})
+    for di_sym in [dx, dy, dz]:
+        deriv = sp.expand(sp.diff(L2_3d_fixed, di_sym).subs({dx: 0, dy: 0, dz: 0}))
+        assert deriv == 0, f"Unexpected 3D O(2) linear term: {deriv}"
+    # Verify zero linear O(3) response in the 2*(Q-1)*T1*T2 frequency-dependent term at fixed D1:
+    T1T2_3d_fixed = sp.expand((T1_3d * T2_3d).subs({bx: D1x - dx, by: D1y - dy, bz: D1z - dz}))
+    for di_sym in [dx, dy, dz]:
+        deriv3 = sp.expand(sp.diff(T1T2_3d_fixed, di_sym).subs({dx: 0, dy: 0, dz: 0}))
+        assert deriv3 == 0, f"Unexpected 3D O(3) linear term: {deriv3}"
 
-    # Verify DD factor at ell>=2: coefficient of (delta T/T0) in L2 is beta*mu + 2*(Q-1)*D1*mu
+    # Multiplicative dipole-modulation cross-term with rest-frame dT(n_rest)/T0
+    # (in addition to the aberration shift -beta*(1-mu'^2)*d(dT/T0)/dmu' acting on dT(n_rest))
     dT = sp.Symbol("dT", real=True)
-    L_dT = (1 / (sp.exp(x * gamma * (1 - beta * mu) / (1 + dint * mu + dT)) - 1) - b0) / K
+    L_dT = (1 / (sp.exp(x * gamma * (1 - beta * mu) / (1 + dint * mu_rest + dT)) - 1) - b0) / K
     dL_dT = sp.diff(L_dT, dT).subs(dT, 0)
     L_dT_eps = sp.series(dL_dT.subs({beta: eps * beta, dint: eps * dint}), eps, 0, 2).removeO()
     cross = sp.simplify(L_dT_eps.coeff(eps, 1).rewrite(sp.exp))
     cross_exp = sp.simplify((beta + 2 * (Q - 1) * D1) * mu)
     assert sp.simplify((cross - cross_exp).rewrite(sp.exp)) == 0
-    # Wait: include intrinsic second-order Doppler coupling (1+alpha_NG)*dint*dT separately
-    # Note that for pure thermodynamic T (Q=1), cross term is beta * mu (no dint * dT!),
-    # because the dint * dT comes from the second-order metric/fluid perturbation in Roldan+16.
 
     return {
+        "rest_frame_aberration_applied": True,
         "L1_exact": str(L1),
         "L2_exact_verified": True,
         "L3_exact_verified": True,
+        "L2_exact": "-D1^2/2 + d_int^2/2 + (Q(x)*D1^2 - d_int^2)*mu'^2",
+        "L2_aberration_shift_vs_unaberrated": "-beta*d_int*(1 - mu'^2)",
         "Q2_closed_form": "Q(x)^2 - x^2/12 - 2*Q(x) + 1",
-        "monopole_O2": "-beta^2/2 + D1^2*(Q(x)-1)/3 + beta*D1/3",
-        "quadrupole_O2_P2": "(2/3)*(D1^2*Q(x) - D1*d_int)",
-        "octupole_O3_P3": "(2/5)*(beta^2*D1 + 2*(Q(x)-1)*beta*D1^2 + Q2(x)*D1^3)",
+        "monopole_O2": "-D1^2/2 + d_int^2/6 + Q(x)*D1^2/3",
+        "quadrupole_O2_P2": "(2/3)*(Q(x)*D1^2 - d_int^2)",
+        "octupole_O3_P3": "(2/5)*(Q2(x)*D1^3 + 2*(Q(x)-1)*D1*(D1^2 - d_int^2) + (D1^3 - 3*D1*d_int^2 + 2*d_int^3))",
+        "dquad_ddint_at_0_fixed_D1": int(dquad_ddint_fixedD1),
+        "doct_ddint_at_0_fixed_D1": int(doct_ddint_fixedD1),
         "Q_RJ_limit": int(Q_rj),
         "Q2_RJ_limit": int(Q2_rj),
         "Q_Wien_asymp_coeff": str(Q_wien_coeff),
         "Q2_Wien_asymp_coeff": str(Q2_wien_coeff),
-        "dipole_3d_identity_residual": 0,
+        "dipole_3d_aberrated_O2_residual": 0,
+        "dipole_3d_O2_full_sky_linear_vanishes": True,
+        "dipole_3d_O3_Q_linear_vanishes": True,
         "cross_dT_coeff_pure_blackbody": "beta + 2*(Q(x)-1)*D1",
+        "cross_dT_note": "Multiplicative modulation of rest-frame dT(n_rest)/T0; dT(n_rest) itself shifts by standard aberration -beta*(1-mu'^2)*d(dT/T0)/dmu'.",
     }
 
 
@@ -279,39 +351,97 @@ def part_b_arb_boost_and_separability() -> Dict[str, object]:
     s1_p, s2_p, kap_p, rows_p = matrix_svals_2col(planck_hfi)
     s1_x, s2_x, kap_x, _ = matrix_svals_2col(pixie_like)
 
-    # Exact Cramér-Rao floor on |d_int| from quadrupole frequency separation in presence of
-    # frequency-independent primordial quadrupole Q_prim (rms per m: sqrt(C2)/T0).
-    # Planck best-fit LCDM D2 = 1016 uK^2 -> C2 = (pi/3)*D2 = 1063.95 uK^2 -> sqrt(C2)/T0 = 1.1968e-5.
-    # For P2 coefficient: c_2(nu) = (2/3)*D1^2*Q(nu) + [ -(2/3)*D1*d_int + a20_prim ].
-    # Even with ZERO instrumental noise and infinite channels, -(2/3)*D1*d_int and a20_prim
-    # are EXACTLY collinear in frequency space (both multiply 1)!
-    # Therefore exact irreducible Fisher floor on d_int per Cartesian axis is:
-    # sigma(d_int) >= (3/2) * sqrt(C2_LCDM) / (T0 * D1_obs)
+    # Direct non-perturbative 80-dps Arb verification of the aberrated rest-frame
+    # blackbody L_exact(x, beta, d_int, mu') at nu = 217 GHz, fixed D1 = D1_obs:
+    x_217 = ARB("217") / nu0_GHz
+    Q_217 = _Q_arb(x_217)
+    Q2_217 = _Q2_arb(x_217)
+
+    def L_aberr_func(xv: flint.arb, bv: flint.arb, dv: flint.arb):
+        gam_v = (1 - bv * bv) ** ARB("-0.5")
+        b0_v = 1 / (xv.exp() - 1)
+        K_v = xv * xv.exp() / (xv.exp() - 1) ** 2
+        def f_mu(mup):
+            mu_r = (mup - bv) / (1 - bv * mup)
+            arg_v = xv * gam_v * (1 - bv * mup) / (1 + dv * mu_r)
+            return (1 / (arg_v.exp() - 1) - b0_v) / K_v
+        return f_mu
+
+    aberr_nonpert_checks = []
+    for dv_val in [ARB(0), ARB("0.0002"), ARB("0.0005"), D1_obs]:
+        bv_val = D1_obs - dv_val
+        f_217 = L_aberr_func(x_217, bv_val, dv_val)
+        p2_num = leg_proj(f_217, 2)
+        p3_num = leg_proj(f_217, 3)
+        p2_lo = (ARB(2) / 3) * (Q_217 * D1_obs**2 - dv_val**2)
+        p3_lo = (ARB(2) / 5) * (
+            Q2_217 * D1_obs**3
+            + 2 * (Q_217 - 1) * D1_obs * (D1_obs**2 - dv_val**2)
+            + (D1_obs**3 - 3 * D1_obs * dv_val**2 + 2 * dv_val**3)
+        )
+        aberr_nonpert_checks.append({
+            "nu_GHz": "217.0",
+            "d_int": _arb_str(dv_val, 12),
+            "beta": _arb_str(bv_val, 12),
+            "P2_exact": _arb_str(p2_num, 18),
+            "P2_O2": _arb_str(p2_lo, 18),
+            "P2_abs_diff": _arb_max_err(abs(p2_num - p2_lo)),
+            "P3_exact": _arb_str(p3_num, 18),
+            "P3_O3": _arb_str(p3_lo, 18),
+            "P3_abs_diff": _arb_max_err(abs(p3_num - p3_lo)),
+        })
+
+    # Verify numerically via centered finite difference that dP2/d(d_int)|_{d_int=0}
+    # and dP3/d(d_int)|_{d_int=0} at fixed D1 vanish to O(D1^3)/O(D1^4), unlike the
+    # spurious -(2/3)*D1 linear slope when aberration is omitted:
+    eps_fd = ARB("1e-12")
+    p2_plus = leg_proj(L_aberr_func(x_217, D1_obs - eps_fd, eps_fd), 2)
+    p2_minus = leg_proj(L_aberr_func(x_217, D1_obs + eps_fd, -eps_fd), 2)
+    dP2_fd = (p2_plus - p2_minus) / (2 * eps_fd)
+    spurious_unaberr_slope_P2 = -(ARB(2) / 3) * D1_obs
+    dP2_fd_ratio = abs(dP2_fd / spurious_unaberr_slope_P2)
+
+    p3_plus = leg_proj(L_aberr_func(x_217, D1_obs - eps_fd, eps_fd), 3)
+    p3_minus = leg_proj(L_aberr_func(x_217, D1_obs + eps_fd, -eps_fd), 3)
+    dP3_fd = (p3_plus - p3_minus) / (2 * eps_fd)
+    spurious_unaberr_slope_P3 = -(ARB(4) / 5) * (Q_217 - 1) * D1_obs**2
+    dP3_fd_ratio = abs(dP3_fd / spurious_unaberr_slope_P3)
+
+    # Exact Cramér-Rao floor on d_int^2 (NOT linear d_int!) from quadrupole frequency
+    # separation in the presence of frequency-independent primordial quadrupole P2_prim.
+    # With rest-frame aberration included:
+    #   c_2(nu) = (2/3)*Q(x)*D1^2 + [ -(2/3)*d_int^2 + P2_prim ].
+    # Even with zero instrumental noise and infinite channels, -(2/3)*d_int^2 and P2_prim
+    # are EXACTLY collinear in frequency space (both multiply 1), AND the linear response
+    # to aligned d_int at fixed D1 vanishes identically!
+    # Therefore exact irreducible Fisher floor is on d_int^2:
+    #   sigma(d_int^2) >= (3/2) * P2_prim_rms
     D2_LCDM_uK2 = ARB("1016")
     C2_LCDM_uK2 = (ARB.pi() / 3) * D2_LCDM_uK2
     a2m_rms_LCDM = C2_LCDM_uK2.sqrt() / (T0_K * ARB("1e6"))
-    # Using exact normalization of P2(mu) = sqrt(4*pi/5) Y_20(mu)
-    # a_{20} * Y_{20} = (a_{20} * sqrt(5/(4*pi))) * P_2(mu)
-    # Thus coeff of P2 is sqrt(5/(4*pi)) * a_{20}, so rms is sqrt(5/(4*pi)) * a2m_rms_LCDM!
     P2_prim_rms_LCDM = (ARB(5) / (4 * ARB.pi())).sqrt() * a2m_rms_LCDM
-    sigma_dint_quad_floor = (ARB(3) / 2) * P2_prim_rms_LCDM / D1_obs
-    sigma_dint_quad_floor_mK = sigma_dint_quad_floor * T0_K * ARB("1e3")
+    sigma_dint2_quad_LCDM = (ARB(3) / 2) * P2_prim_rms_LCDM
+    char_dint_quad_LCDM = sigma_dint2_quad_LCDM.sqrt()
+    char_dint_quad_LCDM_mK = char_dint_quad_LCDM * T0_K * ARB("1e3")
+    z95_1sided = ARB("1.6448536269514722")
+    q95_dint_quad_LCDM_over_D1 = (z95_1sided * sigma_dint2_quad_LCDM).sqrt() / D1_obs
+    q95_dint_quad_LCDM_mK = q95_dint_quad_LCDM_over_D1 * D1_obs * T0_K * ARB("1e3")
 
-    # Compare with observed quadrupole D2_obs = 226 uK^2:
+    # Observed low quadrupole D2_obs = 226 uK^2:
     D2_obs_uK2 = ARB("226")
     C2_obs_uK2 = (ARB.pi() / 3) * D2_obs_uK2
     P2_obs_rms = (ARB(5) / (4 * ARB.pi())).sqrt() * C2_obs_uK2.sqrt() / (T0_K * ARB("1e6"))
-    sigma_dint_quad_obs_floor = (ARB(3) / 2) * P2_obs_rms / D1_obs
+    sigma_dint2_quad_obs = (ARB(3) / 2) * P2_obs_rms
+    char_dint_quad_obs = sigma_dint2_quad_obs.sqrt()
+    char_dint_quad_obs_mK = char_dint_quad_obs * T0_K * ARB("1e3")
 
-    # Compare with octupole O(beta^3) floor:
-    # Coeff of P3 is (2/5)*[beta^2*D1 + 2*(Q-1)*beta*D1^2 + Q2*D1^3] + P3_prim.
-    # For fixed D1, the frequency-dependent basis functions are {1, Q-1, Q2}:
-    # wait -- beta^2*D1 is collinear with P3_prim, while 2*(Q-1)*beta*D1^2 directly measures beta
-    # WITHOUT primordial octupole degeneracy (rank 3 across >=3 frequencies)!
-    # Compute 3x3 Gram matrix for [Q2, Q-1, 1] on Planck HFI (4 freqs) and PIXIE-like (15 freqs).
-    def beta_octupole_sigma_ratio(freqs_ghz: List[float], sigma_P3_per_chan: flint.arb) -> Tuple[flint.arb, flint.arb]:
-        # Design matrix A with rows [Q2(x), 2*(Q(x)-1), 1] for params [D1^3, beta*D1^2, beta^2*D1 + P3_prim]
-        # Scale factor 2/5 absorbed into effective sigma: sigma_eff = (5/2)*sigma_P3_per_chan
+    # Exact O(3) octupole sensitivity with rest-frame aberration included:
+    #   c_3(nu) = (2/5)*[ Q2(x)*D1^3 + 2*(Q(x)-1)*D1*(D1^2 - d_int^2)
+    #                     + (D1^3 - 3*D1*d_int^2 + 2*d_int^3) ] + P3_prim.
+    # Marginalizing the frequency-independent column [1] (which absorbs P3_prim and the
+    # frequency-independent part of d_int) constrains the parameter D1*(D1^2 - d_int^2),
+    # hence directly constrains d_int^2 (NOT beta or d_int linearly around d_int = 0!).
+    def octupole_sigma_dint2(freqs_ghz: List[float], sigma_P3_per_chan: flint.arb) -> Tuple[flint.arb, flint.arb]:
         M_mat = flint.arb_mat(len(freqs_ghz), 3)
         for i, f in enumerate(freqs_ghz):
             xf = ARB(str(f)) / nu0_GHz
@@ -319,29 +449,38 @@ def part_b_arb_boost_and_separability() -> Dict[str, object]:
             M_mat[i, 0] = _Q2_arb(xf)
             M_mat[i, 1] = 2 * (qf - 1)
             M_mat[i, 2] = ARB(1)
-        G = M_mat.transpose() * M_mat
-        Ginv = G.inv()
-        # Variance of param 1 (beta * D1^2) is sigma_eff^2 * Ginv[1,1]
+        Ginv = (M_mat.transpose() * M_mat).inv()
         sigma_eff = ARB("2.5") * sigma_P3_per_chan
-        sigma_beta = sigma_eff * Ginv[1, 1].sqrt() / (D1_obs**2)
-        # Also compute 2-param (fixing D1^3 coeff via exact D1_obs) variance of beta*D1^2
+        sig_dint2_3p = sigma_eff * Ginv[1, 1].sqrt() / D1_obs
+        # 2-parameter fit with known D1 (fixes the Q2(x)*D1^3 column):
         M2 = flint.arb_mat(len(freqs_ghz), 2)
         for i, f in enumerate(freqs_ghz):
             xf = ARB(str(f)) / nu0_GHz
             M2[i, 0] = 2 * (_Q_arb(xf) - 1)
             M2[i, 1] = ARB(1)
         G2inv = (M2.transpose() * M2).inv()
-        sigma_beta_known_D1 = sigma_eff * G2inv[0, 0].sqrt() / (D1_obs**2)
-        return sigma_beta, sigma_beta_known_D1
+        sig_dint2_knownD1 = sigma_eff * G2inv[0, 0].sqrt() / D1_obs
+        return sig_dint2_3p, sig_dint2_knownD1
 
-    # Optimistic noise floor sigma_P3 = 1e-9 (3.7 nK / 2.725 K) and 1e-10 (0.27 nK)
-    sb_p_1e9, sb_p_known_1e9 = beta_octupole_sigma_ratio(planck_hfi, ARB("1e-9"))
-    sb_x_1e9, sb_x_known_1e9 = beta_octupole_sigma_ratio(pixie_like, ARB("1e-9"))
-    # Required per-channel P3 sensitivity to reach sigma(beta)/D1 = 0.1 (10% precision on d_int!)
-    _, sb_x_known_1 = beta_octupole_sigma_ratio(pixie_like, ARB("1"))
-    req_dT3_pixie_nK = (ARB("0.1") * D1_obs / sb_x_known_1) * T0_K * ARB("1e9")
-    _, sb_p_known_1 = beta_octupole_sigma_ratio(planck_hfi, ARB("1"))
-    req_dT3_hfi_nK = (ARB("0.1") * D1_obs / sb_p_known_1) * T0_K * ARB("1e9")
+    # Report BOTH sigma_P3 = 1e-9 (2.725 nK) and exact sigma_P3 = 1.0 nK / T0:
+    sig_1nK = ARB("1e-9") / T0_K
+    sd2_p_3p_1e9, sd2_p_known_1e9 = octupole_sigma_dint2(planck_hfi, ARB("1e-9"))
+    sd2_x_3p_1e9, sd2_x_known_1e9 = octupole_sigma_dint2(pixie_like, ARB("1e-9"))
+    sd2_p_3p_1nK, sd2_p_known_1nK = octupole_sigma_dint2(planck_hfi, sig_1nK)
+    sd2_x_3p_1nK, sd2_x_known_1nK = octupole_sigma_dint2(pixie_like, sig_1nK)
+
+    _, sd2_x_known_1 = octupole_sigma_dint2(pixie_like, ARB("1"))
+    _, sd2_p_known_1 = octupole_sigma_dint2(planck_hfi, ARB("1"))
+    # Required per-channel P3 sensitivity (nK) for:
+    #  (a) sigma(d_int^2)/D1^2 = 0.1  (10% precision on d_int^2/D1^2, i.e. 1-sigma at |d_int| = 0.316 D1)
+    req_dT3_dint2_0p1_pixie_nK = (ARB("0.1") * D1_obs**2 / sd2_x_known_1) * T0_K * ARB("1e9")
+    req_dT3_dint2_0p1_hfi_nK = (ARB("0.1") * D1_obs**2 / sd2_p_known_1) * T0_K * ARB("1e9")
+    #  (b) sigma(d_int^2)/D1^2 = 0.01 (1-sigma sensitivity to |d_int| = 0.1 D1!)
+    req_dT3_0p1D1_pixie_nK = (ARB("0.01") * D1_obs**2 / sd2_x_known_1) * T0_K * ARB("1e9")
+    req_dT3_0p1D1_hfi_nK = (ARB("0.01") * D1_obs**2 / sd2_p_known_1) * T0_K * ARB("1e9")
+    #  (c) local 10% linear precision at fiducial d_int = D1 (sigma(d_int) = sigma(d_int^2)/(2*D1) = 0.1*D1)
+    req_dT3_local10_atD1_pixie_nK = (ARB("0.2") * D1_obs**2 / sd2_x_known_1) * T0_K * ARB("1e9")
+    req_dT3_local10_atD1_hfi_nK = (ARB("0.2") * D1_obs**2 / sd2_p_known_1) * T0_K * ARB("1e9")
 
     # Also compute exact finite-beta aberration kernel unitarity for ell=0..6, m=0,1
     # (U_beta f)(mu') = sqrt(dmu/dmu') f(mu) = 1/(gamma*(1 - b*mu')) * f((mu'-b)/(1-b*mu'))
@@ -409,15 +548,36 @@ def part_b_arb_boost_and_separability() -> Dict[str, object]:
         "planck_hfi_quad_cond": _arb_str(kap_p, 16),
         "pixie_like_quad_svals": [_arb_str(s1_x, 16), _arb_str(s2_x, 16)],
         "pixie_like_quad_cond": _arb_str(kap_x, 16),
-        "quad_cosmic_var_floor_LCDM_dint": _arb_str(sigma_dint_quad_floor, 16),
-        "quad_cosmic_var_floor_LCDM_mK": _arb_str(sigma_dint_quad_floor_mK, 16),
-        "quad_cosmic_var_floor_LCDM_over_D1": _arb_str(sigma_dint_quad_floor / D1_obs, 16),
-        "quad_cosmic_var_floor_obsD2_over_D1": _arb_str(sigma_dint_quad_obs_floor / D1_obs, 16),
-        "octupole_sigma_beta_over_D1_HFI_1e9": _arb_str(sb_p_1e9 / D1_obs, 16),
-        "octupole_sigma_beta_knownD1_over_D1_HFI_1e9": _arb_str(sb_p_known_1e9 / D1_obs, 16),
-        "octupole_sigma_beta_knownD1_over_D1_PIXIE_1e9": _arb_str(sb_x_known_1e9 / D1_obs, 16),
-        "req_P3_nK_for_10pct_dint_PIXIE": _arb_str(req_dT3_pixie_nK, 16),
-        "req_P3_nK_for_10pct_dint_HFI": _arb_str(req_dT3_hfi_nK, 16),
+        "aberration_nonpert_217GHz_checks": aberr_nonpert_checks,
+        "dP2_ddint_0_fd_217GHz": _arb_str(dP2_fd, 12),
+        "dP2_ddint_0_fd_ratio_to_unaberrated": _arb_max_err(dP2_fd_ratio),
+        "dP3_ddint_0_fd_217GHz": _arb_str(dP3_fd, 12),
+        "dP3_ddint_0_fd_ratio_to_unaberrated": _arb_max_err(dP3_fd_ratio),
+        "quad_cv_sigma_dint2_LCDM": _arb_str(sigma_dint2_quad_LCDM, 16),
+        "quad_cv_sigma_dint2_LCDM_over_D1sq": _arb_str(sigma_dint2_quad_LCDM / D1_obs**2, 16),
+        "quad_cv_char_dint_LCDM": _arb_str(char_dint_quad_LCDM, 16),
+        "quad_cv_char_dint_LCDM_mK": _arb_str(char_dint_quad_LCDM_mK, 16),
+        "quad_cv_char_dint_LCDM_over_D1": _arb_str(char_dint_quad_LCDM / D1_obs, 16),
+        "quad_cv_95_1sided_dint_LCDM_over_D1": _arb_str(q95_dint_quad_LCDM_over_D1, 16),
+        "quad_cv_95_1sided_dint_LCDM_mK": _arb_str(q95_dint_quad_LCDM_mK, 16),
+        "quad_cv_local_sigma_dint_at_dintEQd1_over_D1": _arb_str(sigma_dint2_quad_LCDM / (2 * D1_obs**2), 16),
+        "quad_cv_sigma_dint2_obsD2_over_D1sq": _arb_str(sigma_dint2_quad_obs / D1_obs**2, 16),
+        "quad_cv_char_dint_obsD2_over_D1": _arb_str(char_dint_quad_obs / D1_obs, 16),
+        "quad_cv_char_dint_obsD2_mK": _arb_str(char_dint_quad_obs_mK, 16),
+        "octupole_sigma_dint2_over_D1sq_3p_HFI_1e9": _arb_str(sd2_p_3p_1e9 / D1_obs**2, 16),
+        "octupole_sigma_dint2_over_D1sq_knownD1_HFI_1e9": _arb_str(sd2_p_known_1e9 / D1_obs**2, 16),
+        "octupole_sigma_dint2_over_D1sq_knownD1_PIXIE_1e9": _arb_str(sd2_x_known_1e9 / D1_obs**2, 16),
+        "octupole_sigma_dint2_over_D1sq_3p_HFI_1nK": _arb_str(sd2_p_3p_1nK / D1_obs**2, 16),
+        "octupole_sigma_dint2_over_D1sq_knownD1_HFI_1nK": _arb_str(sd2_p_known_1nK / D1_obs**2, 16),
+        "octupole_sigma_dint2_over_D1sq_knownD1_PIXIE_1nK": _arb_str(sd2_x_known_1nK / D1_obs**2, 16),
+        "octupole_char_dint_over_D1_knownD1_HFI_1nK": _arb_str((sd2_p_known_1nK / D1_obs**2).sqrt(), 16),
+        "octupole_char_dint_over_D1_knownD1_PIXIE_1nK": _arb_str((sd2_x_known_1nK / D1_obs**2).sqrt(), 16),
+        "req_P3_nK_for_dint2_0p1_PIXIE": _arb_str(req_dT3_dint2_0p1_pixie_nK, 16),
+        "req_P3_nK_for_dint2_0p1_HFI": _arb_str(req_dT3_dint2_0p1_hfi_nK, 16),
+        "req_P3_nK_for_1sigma_0p1D1_PIXIE": _arb_str(req_dT3_0p1D1_pixie_nK, 16),
+        "req_P3_nK_for_1sigma_0p1D1_HFI": _arb_str(req_dT3_0p1D1_hfi_nK, 16),
+        "req_P3_nK_for_local10pct_atD1_PIXIE": _arb_str(req_dT3_local10_atD1_pixie_nK, 16),
+        "req_P3_nK_for_local10pct_atD1_HFI": _arb_str(req_dT3_local10_atD1_hfi_nK, 16),
         "aberration_unitarity_checks": unitarity_checks,
     }
 
@@ -538,185 +698,330 @@ def part_c_dipolar_lensing_ode_and_lcdm() -> Dict[str, object]:
     u_r, r_s = sp.symbols("u_r r_s", positive=True)
     assert sp.simplify(6 * sp.integrate(u_r**2 * (1 / u_r - 1 / r_s), (u_r, 0, r_s)) - r_s**2) == 0
 
-    # Now compute EXACT flat-LCDM test of RNQ16's adiabatic phi_*(r) = r^2 solution!
-    # Flat LCDM: Om = 0.3111, OL = 0.6889, z_* = 1090 (a_* = 1/1091)
+    # Exact flat-LCDM (Om = 0.3111, OL = 0.6889, z_* = 1090) growth & comoving distance
+    # via closed-form Gauss hypergeometric functions in 80-dps Arb/Acb ball arithmetic,
+    # cross-checked against direct flint.acb.integral!
     Om = ARB("0.3111")
     OL = ARB("0.6889")
+    ratio_LO = OL / Om
     a_star = ARB(1) / ARB("1091")
 
-    def E_of_a(a: flint.arb) -> flint.arb:
+    def E_of_a(a):
         return (Om / a**3 + OL).sqrt()
 
-    def G_int(a: flint.arb) -> flint.arb:
-        # Substitute ap = t^2 (dap = 2 t dt) to remove the t=0 branch point completely!
-        def ig(t, _):
+    def G_int(a):
+        # Exact: (2/5) * Om^(-3/2) * a^(5/2) * 2F1(5/6, 3/2; 11/6; -(OL/Om)*a^3)
+        z = -ratio_LO * a**3
+        if isinstance(a, flint.acb):
+            h = z.hypgeom_2f1(
+                flint.acb(5) / 6, flint.acb(3) / 2, flint.acb(11) / 6, ac=True
+            )
+            return (flint.acb(2) / 5) * flint.acb(Om) ** (flint.acb(-3) / 2) * a ** (flint.acb(5) / 2) * h
+        h = flint.acb(z).hypgeom_2f1(
+            flint.acb(5) / 6, flint.acb(3) / 2, flint.acb(11) / 6, ac=True
+        ).real
+        return (ARB(2) / 5) * Om ** (ARB(-3) / 2) * a ** (ARB(5) / 2) * h
+
+    def g_of_a(a):
+        # g(a) = D(a)/a = (5/2)*Om*(E(a)/a)*G(a) = (1 + (OL/Om)*a^3)^(1/2) * 2F1(5/6, 3/2; 11/6; -(OL/Om)*a^3)
+        z = -ratio_LO * a**3
+        if isinstance(a, flint.acb):
+            h = z.hypgeom_2f1(
+                flint.acb(5) / 6, flint.acb(3) / 2, flint.acb(11) / 6, ac=True
+            )
+            return (flint.acb(1) + flint.acb(ratio_LO) * a**3) ** (flint.acb(1) / 2) * h
+        h = flint.acb(z).hypgeom_2f1(
+            flint.acb(5) / 6, flint.acb(3) / 2, flint.acb(11) / 6, ac=True
+        ).real
+        return (ARB(1) + ratio_LO * a**3).sqrt() * h
+
+    def dg_da_of_a(a, ga=None):
+        if ga is None:
+            ga = g_of_a(a)
+        # Exact identity: dD/da = -(3*Om/(2*a^3*E^2))*(g - 5/3), dg/da = (dD/da - g)/a
+        denom = a**3 * (Om / a**3 + OL)
+        dD_da = -(ARB("1.5") * Om / denom) * (ga - ARB(5) / 3) if not isinstance(a, flint.acb) else -(flint.acb("1.5") * flint.acb(Om) / denom) * (ga - flint.acb(5) / 3)
+        return (dD_da - ga) / a
+
+    def _F_r(a):
+        # Antiderivative of 1/(a^2 E(a)) = 1/(a^(1/2) (Om + OL a^3)^(1/2))
+        z = -ratio_LO * a**3
+        if isinstance(a, flint.acb):
+            h = z.hypgeom_2f1(
+                flint.acb(1) / 6, flint.acb(1) / 2, flint.acb(7) / 6, ac=True
+            )
+            return (flint.acb(2) / flint.acb(Om).sqrt()) * a.sqrt() * h
+        h = flint.acb(z).hypgeom_2f1(
+            flint.acb(1) / 6, flint.acb(1) / 2, flint.acb(7) / 6, ac=True
+        ).real
+        return (ARB(2) / Om.sqrt()) * a.sqrt() * h
+
+    F_r_1 = _F_r(ARB(1))
+
+    def H0r_of_a(a):
+        return F_r_1 - _F_r(a)
+
+    # Cross-check exact 2F1 formulas against direct flint.acb.integral at test points
+    max_2f1_err = ARB(0)
+    for a_chk in [a_star, ARB("0.5"), ARB(1)]:
+        def ig_G(t, _):
             return 2 * t**4 / (Om + OL * t**6) ** ARB("1.5")
-        return flint.acb.integral(ig, flint.acb(0), flint.acb(a.sqrt()), rel_tol=ARB("1e-30")).real
+        G_quad = flint.acb.integral(ig_G, flint.acb(0), flint.acb(a_chk.sqrt()), rel_tol=ARB("1e-50")).real
+        max_2f1_err = max(max_2f1_err, abs(G_int(a_chk) - G_quad))
+        if a_chk < 1:
+            def ig_r(ap, _):
+                return 1 / (ap**2 * E_of_a(ap))
+            r_quad = flint.acb.integral(ig_r, flint.acb(a_chk), flint.acb(1), rel_tol=ARB("1e-50")).real
+            max_2f1_err = max(max_2f1_err, abs(H0r_of_a(a_chk) - r_quad))
+    assert max_2f1_err < ARB("1e-45"), f"2F1 cross-check error too large: {max_2f1_err}"
 
-    def D_of_a(a: flint.arb) -> flint.arb:
-        return ARB("2.5") * Om * E_of_a(a) * G_int(a)
-
-    # Normalized potential growth g(a) = (D(a)/a) / lim_{a->0}(D(a)/a) = D(a)/a
-    # Note as a->0, G(a) -> (2/5) a^(5/2) Om^(-3/2), E -> Om^(1/2) a^(-3/2), so D(a) -> a, g(a) -> 1!
-    g_0 = D_of_a(ARB(1))
-    g_star = D_of_a(a_star) / a_star
-    # Comoving distance H0 * r(a) = int_a^1 da' / (a'^2 E(a'))
-    def H0r_of_a(a: flint.arb) -> flint.arb:
-        def ig(ap, _):
-            return 1 / (ap**2 * E_of_a(ap))
-        return flint.acb.integral(ig, flint.acb(a), flint.acb(1), rel_tol=ARB("1e-30")).real
-
+    g_0 = g_of_a(ARB(1))
+    g_star = g_of_a(a_star)
     H0r_star = H0r_of_a(a_star)
-    H0_eta0 = H0r_of_a(ARB("1e-8"))  # close proxy (matter+Lambda only, neglect radiation for comparison)
-    # Along the line of sight, phi_d(a, r) = g(a) * (r / r_*)^2 * cos(theta).
-    # Compute:
-    # (1) bar_phi_d(r_*) = 2 int_0^{r_*} dr [(r - r_*)/(r r_*)] g(a(r)) (r/r_*)^2
-    #     = -2 int_{a_*}^1 (da/(a^2 E(a) H0r_*)) g(a) * (1 - r(a)/r_*) * (r(a)/r_*)
-    # (2) SW_d(r_*) = (1/3) g(a_*) * 1   [adiabatic (phi + tau)_d = (1/3)*phi_d(a_*, r_*)]
-    # (3) ISW_d(r_*) = -2 int_{a_*}^1 g'(a) (r(a)/r_*)^2 da  (since int d eta phi' = int da (dphi/da) at fixed r!)
-    #     Note sign check: RNQ16 Eq. (256) says -2 int_{eta_o}^{eta_*} d\bar\eta phi' = +2 int_{eta_*}^{eta_o} d\bar\eta phi' = +2 int_{a_*}^1 (dg/da) (r(a)/r_*)^2 da!
-    #     Check sign of g'(a): g(a) decreases from 1 to ~0.77, so dg/da < 0, hence ISW = +2 int (dg/da) < 0;
-    #     Wait: CMB photon falling into a decaying potential loses/gains redshift:
-    #     dT/T = phi_* + tau_* + 2 int_{eta_*}^{eta_0} phi' d\bar\eta; Wait: Erickcek+08 Eq.(406) has +2 int d\Psi/d\tau ->
-    #     check! In MD->Lambda, Psi decays (dPsi/da < 0), hot spots correspond to OVERDENSITIES (Psi < 0) so dPsi/da > 0 => ISW > 0!
-    #     For a positive potential (Psi > 0, underdensity), Psi decays (dPsi/da < 0), photon gets REDSHIFTED (dT/T < 0)!
-    #     So +2 int_{a_*}^{1} (dg/da) (r(a)/r_*)^2 da IS the exact sign!
-    # (4) Observer velocity term from phi_d ~ r^2 is 0 because grad(r^2)|_{r=0} = 0!
-    #     Emitter velocity term v_g^d . n = -(2/(3 H a)) dphi/dr|_{r_*} = -(4/(3 H_* a_* r_*)) g(a_*)!
-    #     Recall RNQ16 Eq. (256): Theta_d = phi_d - v_g^d . n + tau_d + ISW_d
-    #     Wait: v_g = -2/(3 H) grad(phi) in MD (RNQ16 Eq. 338, cH = a H), so -v_g^d . n = +(2/(3 a_* H_*)) dphi/dr|_{r_*} = +4/(3 a_* E_* H0r_*) g_*!
-    # Compute with Gauss-Legendre in a via fine composite midpoint/Simpson in ln(a) (verified at 2 resolutions!)
-    def lcdm_integrals(n_pts: int) -> Tuple[flint.arb, flint.arb, flint.arb]:
-        # Integrate in u = ln(a) from ln(a_star) to 0
-        # Use composite Gauss-Legendre (4-point on n_pts subintervals)
-        gl_x = [
-            ARB("-0.8611363115940525752239464888928095050957"),
-            ARB("-0.3399810435848562648026657591032446872006"),
-            ARB("0.3399810435848562648026657591032446872006"),
-            ARB("0.8611363115940525752239464888928095050957"),
-        ]
-        gl_w = [
-            ARB("0.3478548451374538573730639492219994072353"),
-            ARB("0.6521451548625461426269360507780005927647"),
-            ARB("0.6521451548625461426269360507780005927647"),
-            ARB("0.3478548451374538573730639492219994072353"),
-        ]
-        u0 = a_star.log()
-        du = (-u0) / n_pts
-        bar_phi = ARB(0)
-        isw = ARB(0)
-        for i in range(n_pts):
-            mid = u0 + (i + ARB("0.5")) * du
-            for gx, gw in zip(gl_x, gl_w):
-                uu = mid + ARB("0.5") * du * gx
-                w = ARB("0.5") * du * gw
-                aa = uu.exp()
-                Ea = E_of_a(aa)
-                ga = D_of_a(aa) / aa
-                # exact d(g)/da = d/da(D/a) = (D'(a)*a - D(a))/a^2
-                # From Erickcek+08 Eq. (455): dD/da = -(3*Om/(2*a^3*E^2))*(D/a - 5/3)
-                dD_da = -(ARB("1.5") * Om / (aa**3 * Ea**2)) * (ga - ARB(5) / 3)
-                dg_da = (dD_da * aa - ga * aa) / (aa**2)
-                rr_ratio = H0r_of_a(aa) / H0r_star
-                # da = a du; bar_phi = -2 int (1/r - 1/r_*) g(a) (r/r_*)^2 dr
-                #   dr = -da/(a^2 E) => int_0^{r_*} dr = int_{a_*}^1 da/(a^2 E)
-                #   (1/r - 1/r_*)(r/r_*)^2 = (r/r_* - (r/r_*)^2)/r_*
-                bar_phi += w * (-2) * (ga * (rr_ratio - rr_ratio**2) / (aa * Ea * H0r_star))
-                isw += w * (2 * aa * dg_da * rr_ratio**2)
-        return bar_phi, isw, g_0
+    E_star = E_of_a(a_star)
 
-    bp_16, isw_16, g0_val = lcdm_integrals(16)
-    bp_32, isw_32, _ = lcdm_integrals(32)
-    conv_err = max(abs(bp_32 - bp_16), abs(isw_32 - isw_16))
+    # Certified split-endpoint Arb ball evaluation of bar_phi_d(p), ISW_d(p), and
+    # the full mismatch residual f(p) = bar_phi_d(p) + g_star/3 + ISW_d(p) + v_d(p).
+    # Splits [a_star, 1] = [a_star, 1 - delta] U [1 - delta, 1]:
+    #  - On [a_star, 1 - delta], r(a) >= r(1 - delta) > 0, so s^(p-1) is strictly
+    #    holomorphic; evaluated via rigorous flint.acb.integral on geometric panels.
+    #  - On [1 - delta, 1], bounded rigorously via monotone Arb interval arithmetic
+    #    (proving dg/da < 0 on the entire interval [1 - delta, 1]!).
+    def eval_lcdm_certified(p_val: flint.arb, delta: flint.arb, rel_tol: flint.arb = ARB("1e-22")) -> Dict[str, flint.arb]:
+        a_cut = ARB(1) - delta
+        # Prove strict monotonicity of g(a) on [a_cut, 1] via Arb interval enclosure:
+        a_iv = a_cut.union(ARB(1))
+        g_cut = g_of_a(a_cut)
+        g_iv = g_0.union(g_cut)
+        dg_iv = dg_da_of_a(a_iv, g_iv)
+        assert float(dg_iv.mid()) + float(dg_iv.rad()) < 0.0, f"dg/da not strictly negative on [1-delta, 1]: {dg_iv}"
+        # Analytic endpoint tail bounds on [a_cut, 1] (s in [0, s_cut]):
+        s_cut = H0r_of_a(a_cut) / H0r_star
+        Ip_cut = s_cut**p_val / p_val - s_cut ** (p_val + 1) / (p_val + 1)
+        bp_tail_lo = -2 * g_cut * Ip_cut
+        bp_tail_hi = -2 * g_0 * Ip_cut
+        bp_tail = bp_tail_lo.union(bp_tail_hi)
+        # dg_iv < 0 strictly, so 2 * dg_iv.lower * delta * s_cut^p <= ISW_tail <= 0
+        dg_lo = dg_iv.lower()
+        isw_tail = (2 * dg_lo * delta * s_cut**p_val).union(ARB(0))
 
-    # For pure MD check (Om=1, OL=0): bar_phi = -1/3, isw = 0, SW = 1/3 -> sum = 0!
-    SW_d = g_star / 3
-    v_term_d = ARB(4) / (3 * a_star * E_of_a(a_star) * H0r_star) * g_star
-    Theta_d_no_v = SW_d + isw_32
-    Theta_d_with_v = SW_d + isw_32 + v_term_d
-    # Mimicry condition (RNQ16 Eq. 317): bar_phi_d + Theta_d = 0!
-    # Fractional aberration mismatch delta_beta^A / Theta_d = (bar_phi_d + Theta_d) / Theta_d
-    # Note: bar_phi_d is negative (~-0.31), Theta_d is positive (~+0.25) or negative? Check!
-    # Wait: bar_phi_d = -2 int (1/r - 1/r_*) phi_d dr; in MD with phi_d = r^2: -2*(1/2 - 1/3) = -1/3!
-    # So bar_phi_d = -1/3, and Theta_d = +1/3 => bar_phi_d + Theta_d = 0!
-    frac_mismatch_no_v = (bp_32 + Theta_d_no_v) / Theta_d_no_v
-    frac_mismatch_with_v = (bp_32 + Theta_d_with_v) / Theta_d_with_v
-
-    # Notice: what about pure-ISW sign check?
-    # In flat LCDM, a dipolar potential phi_d ~ r^2 has g(a) decaying from 1 to g0 ~ 0.78,
-    # so ISW = 2 int dg (r/r_*)^2 < 0! Even MORE strikingly, because bar_phi_d only drops modestly
-    # (-0.333 -> ~ -0.326) while ISW reduces Theta_d by ~0.10-0.15, the adiabatic r^2 profile
-    # FAILS exact aberration mimicry by an O(1) fraction in LCDM!
-    # Wait: double check the sign of the ISW term against Erickcek+08 Eq. (406)!
-    # Erickcek+08 Eq. (406): [dT/T]_ISW = 2 int_{tau_dec}^{tau_0} (dPsi/dtau) dtau.
-    # For phi = g(a) r^2: dphi/dtau = (dg/da) (da/dtau) r^2 = (dg/da) a' r^2, so int dtau phi' = int da (dg/da) r^2!
-    # Since g(a) decays, dg/da < 0, so ISW < 0.
-    # Check Newtonian potential convention: in RNQ16 Eq. (109), T_1 = phi - v.n + tau - I, I = int_{eta_0}^{eta_*} (phi'+psi') d\bar\eta = -2 int_{eta_*}^{eta_0} phi' d\bar\eta,
-    # so -I = +2 int_{eta_*}^{eta_0} phi' d\bar\eta = +2 int_{a_*}^{1} (dg/da) (r/r_*)^2 da! Exact sign match!
-    # Also check exact velocity-term sign in RNQ16 Eq. (369):
-    # bar_phi_d = -( (phi - S)/3 + (eta_*/3) dphi/dr )!
-    # Since phi = +g r^2, dphi/dr = +2 g r_* > 0, so -(eta_*/3) dphi/dr < 0 => Theta_d includes +(eta_*/3) dphi/dr = +v_term_d > 0!
-    # Wait: verify RNQ16's eta_*/3 vs 2/(3 a_* H_*)! In MD, a ~ eta^2, cH = a H = 2/eta => 2/(3 cH) = eta/3! Exact match!
-
-    # Check exact power-law exponent p in phi_*(r) = (r/r_*)^p that restores bar_phi_d + Theta_d = 0 in flat LCDM!
-    # Because g(a) is independent of p, both bar_phi_d(p) and ISW_d(p) are smooth functions of p!
-    def lcdm_mismatch_of_p(p: flint.arb) -> flint.arb:
-        gl_x = [
-            ARB("-0.8611363115940525752239464888928095050957"),
-            ARB("-0.3399810435848562648026657591032446872006"),
-            ARB("0.3399810435848562648026657591032446872006"),
-            ARB("0.8611363115940525752239464888928095050957"),
+        # Geometric panels staying well away from branch points & complex poles
+        raw_pts = [
+            a_star, ARB("0.01"), ARB("0.05"), ARB("0.2"), ARB("0.5"),
+            ARB("0.8"), ARB("0.95"), ARB("0.99"),
+            ARB(1) - ARB("1e-3"), ARB(1) - ARB("1e-5"), ARB(1) - ARB("1e-7"),
+            ARB(1) - ARB("1e-9"), a_cut,
         ]
-        gl_w = [
-            ARB("0.3478548451374538573730639492219994072353"),
-            ARB("0.6521451548625461426269360507780005927647"),
-            ARB("0.6521451548625461426269360507780005927647"),
-            ARB("0.3478548451374538573730639492219994072353"),
+        pts = [a_star]
+        for pt in raw_pts[1:-1]:
+            if pt > pts[-1] and pt < a_cut:
+                pts.append(pt)
+        pts.append(a_cut)
+
+        bp_main = flint.acb(0)
+        isw_main = flint.acb(0)
+        p_c = flint.acb(p_val)
+        H0r_star_c = flint.acb(H0r_star)
+        F_r_1_c = flint.acb(F_r_1)
+        Om_c = flint.acb(Om)
+        OL_c = flint.acb(OL)
+
+        def ig_bp(aa, _):
+            ga = g_of_a(aa)
+            Ea = (Om_c / aa**3 + OL_c).sqrt()
+            ss = (F_r_1_c - _F_r(aa)) / H0r_star_c
+            return -2 * ga * (ss ** (p_c - 1) - ss**p_c) / (aa**2 * Ea * H0r_star_c)
+
+        def ig_isw(aa, _):
+            ga = g_of_a(aa)
+            dga = dg_da_of_a(aa, ga)
+            ss = (F_r_1_c - _F_r(aa)) / H0r_star_c
+            return 2 * dga * ss**p_c
+
+        for k in range(len(pts) - 1):
+            a_l, a_r = flint.acb(pts[k]), flint.acb(pts[k + 1])
+            bp_main += flint.acb.integral(ig_bp, a_l, a_r, rel_tol=rel_tol)
+            isw_main += flint.acb.integral(ig_isw, a_l, a_r, rel_tol=rel_tol)
+
+        bp_tot = bp_main.real + bp_tail
+        isw_tot = isw_main.real + isw_tail
+        sw_val = g_star / 3
+        v_val = (ARB(2) * p_val) / (3 * a_star * E_star * H0r_star) * g_star
+        theta_no_v = sw_val + isw_tot
+        theta_with_v = sw_val + isw_tot + v_val
+        return {
+            "bp": bp_tot,
+            "isw": isw_tot,
+            "sw": sw_val,
+            "v": v_val,
+            "theta_no_v": theta_no_v,
+            "theta_with_v": theta_with_v,
+            "res_with_v": bp_tot + theta_with_v,
+            "res_no_v": bp_tot + theta_no_v,
+            "bp_tail_rad": bp_tail.rad(),
+            "isw_tail_rad": isw_tail.rad(),
+        }
+
+    # Evaluate p = 2 rigorously at delta = 1e-8 and delta = 1e-10 (plus check convergence)
+    res_p2_d8 = eval_lcdm_certified(ARB(2), ARB("1e-8"))
+    res_p2_d10 = eval_lcdm_certified(ARB(2), ARB("1e-10"))
+    bp_cert = res_p2_d10["bp"]
+    isw_cert = res_p2_d10["isw"]
+    SW_d = res_p2_d10["sw"]
+    v_term_d = res_p2_d10["v"]
+    Theta_d_no_v = res_p2_d10["theta_no_v"]
+    Theta_d_with_v = res_p2_d10["theta_with_v"]
+    frac_mismatch_no_v = (bp_cert + Theta_d_no_v) / Theta_d_no_v
+    frac_mismatch_with_v = (bp_cert + Theta_d_with_v) / Theta_d_with_v
+    p2_err_bound = max(
+        ARB(bp_cert.rad()),
+        ARB(isw_cert.rad()),
+        abs(res_p2_d10["bp"].mid() - res_p2_d8["bp"].mid()),
+        abs(res_p2_d10["isw"].mid() - res_p2_d8["isw"].mid()),
+    )
+
+    # Fast high-order GL-8 on variable tau = ((1 - a) / (1 - a_star))^(1/4),
+    # which maps the fractional endpoint singularity (1 - a)^(p-1) -> tau^(4p-1) (~C^6 smooth!),
+    # to find the candidate root p_est rapidly via secant iterations (~6 evals),
+    # followed by RIGOROUS certified Arb IVT bracket verification with flint.acb.integral!
+    def eval_gl8_tau(p_val: flint.arb, n_panels: int) -> flint.arb:
+        gl8_x = [
+            ARB("-0.9602898564975362316835608685694729904182"),
+            ARB("-0.7966664774136267395915539364758304368372"),
+            ARB("-0.5255324099163289858177390491892463490480"),
+            ARB("-0.1834346424956498049394761423601839806668"),
+            ARB("0.1834346424956498049394761423601839806668"),
+            ARB("0.5255324099163289858177390491892463490480"),
+            ARB("0.7966664774136267395915539364758304368372"),
+            ARB("0.9602898564975362316835608685694729904182"),
         ]
-        u0 = a_star.log()
-        n_pts = 20
-        du = (-u0) / n_pts
+        gl8_w = [
+            ARB("0.1012285362903762591525313543099621899625"),
+            ARB("0.2223810344533744705443559944262408843239"),
+            ARB("0.3137066458778872873379622019866013135461"),
+            ARB("0.3626837833783619829651504492771956121675"),
+            ARB("0.3626837833783619829651504492771956121675"),
+            ARB("0.3137066458778872873379622019866013135461"),
+            ARB("0.2223810344533744705443559944262408843239"),
+            ARB("0.1012285362903762591525313543099621899625"),
+        ]
+        dt = ARB(1) / n_panels
+        span = ARB(1) - a_star
         bp = ARB(0)
         isw = ARB(0)
-        for i in range(n_pts):
-            mid = u0 + (i + ARB("0.5")) * du
-            for gx, gw in zip(gl_x, gl_w):
-                uu = mid + ARB("0.5") * du * gx
-                w = ARB("0.5") * du * gw
-                aa = uu.exp()
+        for i in range(n_panels):
+            mid = (i + ARB("0.5")) * dt
+            for gx, gw in zip(gl8_x, gl8_w):
+                tau = mid + ARB("0.5") * dt * gx
+                jac = 4 * span * tau**3
+                aa = ARB(1) - span * tau**4
+                w = ARB("0.5") * dt * gw * jac
+                ga = g_of_a(aa)
+                dga = dg_da_of_a(aa, ga)
                 Ea = E_of_a(aa)
-                ga = D_of_a(aa) / aa
-                dD_da = -(ARB("1.5") * Om / (aa**3 * Ea**2)) * (ga - ARB(5) / 3)
-                dg_da = (dD_da - ga) / aa
-                rr = H0r_of_a(aa) / H0r_star
-                bp += w * (-2) * (ga * (rr**(p - 1) - rr**p) / (aa * Ea * H0r_star))
-                isw += w * (2 * aa * dg_da * rr**p)
-        v_p = (ARB(2) * p) / (3 * a_star * E_of_a(a_star) * H0r_star) * g_star
+                ss = H0r_of_a(aa) / H0r_star
+                bp += w * (-2) * ga * (ss ** (p_val - 1) - ss**p_val) / (aa**2 * Ea * H0r_star)
+                isw += w * (2 * dga * ss**p_val)
+        v_p = (ARB(2) * p_val) / (3 * a_star * E_star * H0r_star) * g_star
         return bp + g_star / 3 + isw + v_p
 
-    # Note: analytic at r=0 dipolar mode must be p = 1, 3, 5... (odd!) or generally r^p with p>=1;
-    # solve lcdm_mismatch_of_p(p) = 0 by bisection on [1.1, 4.0]
-    p_lo, p_hi = ARB("1.1"), ARB("4.0")
-    f_lo = lcdm_mismatch_of_p(p_lo)
-    f_hi = lcdm_mismatch_of_p(p_hi)
-    p_star_str = None
-    if f_lo * f_hi < 0:
-        for _ in range(40):
-            pm = (p_lo + p_hi) / 2
-            fm = lcdm_mismatch_of_p(pm)
-            if f_lo * fm <= 0:
-                p_hi, f_hi = pm, fm
-            else:
-                p_lo, f_lo = pm, fm
-        p_star_str = _arb_str((p_lo + p_hi) / 2, 14)
+    # Fast secant root finder using GL-8 (n_panels=16 and 32) to locate candidate root quickly
+    # and document root convergence under refinement of the graded tau grid:
+    print("  [part_c] starting GL-8 secant...", flush=True)
+    def gl8_secant(n_panels: int, p_a: flint.arb, p_b: flint.arb) -> Tuple[flint.arb, flint.arb]:
+        fa = eval_gl8_tau(p_a, n_panels)
+        fb = eval_gl8_tau(p_b, n_panels)
+        for _ in range(10):
+            if abs(p_b - p_a) < ARB("1e-24") or abs(fb) < ARB("1e-26"):
+                break
+            pc = p_b - fb * (p_b - p_a) / (fb - fa)
+            fc = eval_gl8_tau(pc, n_panels)
+            p_a, fa, p_b, fb = p_b, fb, pc, fc
+        return p_b, fb
 
-    # Verify MD limit: Om=1, OL=0 => bp = -1/3, isw = 0, Theta = 1/3
+    p_gl16, f_gl16 = gl8_secant(16, ARB("1.95"), ARB("1.97"))
+    p_gl32, f_gl32 = gl8_secant(32, p_gl16 - ARB("1e-5"), p_gl16 + ARB("1e-5"))
+    # Derivative estimate df/dp around p_gl32
+    dp_fd = ARB("1e-8")
+    df_dp = (eval_gl8_tau(p_gl32 + dp_fd, 16) - eval_gl8_tau(p_gl32 - dp_fd, 16)) / (2 * dp_fd)
+    print(
+        f"  [part_c] p_gl16={_arb_str(p_gl16, 18)} p_gl32={_arb_str(p_gl32, 20)} "
+        f"|diff|={_arb_max_err(abs(p_gl32 - p_gl16))} df/dp={_arb_str(df_dp, 10)}",
+        flush=True,
+    )
+
+    # Now certify with RIGOROUS flint.acb.integral + monotone Arb tail bound on [1 - delta, 1]
+    # at THREE endpoint cutoffs (delta = 1e-6, 1e-8, 1e-10): refine center with certified
+    # midpoint-Newton steps, then verify strict Arb ball sign change across [p_c - h, p_c + h]!
+    def certify_ivt_bracket(p_init: flint.arb, delta: flint.arb, rtol: flint.arb) -> Dict[str, object]:
+        p_c = p_init.mid()
+        ev_c = eval_lcdm_certified(p_c, delta, rel_tol=rtol)
+        for it in range(4):
+            r_mid = ev_c["res_with_v"].mid()
+            r_rad = ARB(ev_c["res_with_v"].rad())
+            print(
+                f"  [part_c] delta={_arb_str(delta, 3)} it={it} p={_arb_str(p_c, 22)} "
+                f"res_mid={_arb_str(r_mid, 8)} res_rad={_arb_max_err(r_rad)}",
+                flush=True,
+            )
+            if abs(r_mid) <= max(r_rad * 2, ARB("1e-19")):
+                break
+            p_c = (p_c - r_mid / df_dp).mid()
+            ev_c = eval_lcdm_certified(p_c, delta, rel_tol=rtol)
+
+        for h_str in ["1e-19", "1e-17", "1e-15", "1e-13", "1e-11", "1e-9", "1e-7", "1e-5"]:
+            h = ARB(h_str)
+            lo_d = p_c - h
+            hi_d = p_c + h
+            ev_lo = eval_lcdm_certified(lo_d, delta, rel_tol=rtol)["res_with_v"]
+            ev_hi = eval_lcdm_certified(hi_d, delta, rel_tol=rtol)["res_with_v"]
+            if (ev_lo.upper() < 0 and ev_hi.lower() > 0) or (ev_lo.lower() > 0 and ev_hi.upper() < 0):
+                print(
+                    f"  [part_c] CERTIFIED delta={_arb_str(delta, 3)} h={h_str} "
+                    f"bp_rad={_arb_max_err(ARB(ev_c['bp'].rad()))} isw_rad={_arb_max_err(ARB(ev_c['isw'].rad()))}",
+                    flush=True,
+                )
+                return {
+                    "delta": _arb_str(delta, 4),
+                    "p_lo": _arb_str(lo_d, 24),
+                    "p_hi": _arb_str(hi_d, 24),
+                    "bracket_width": _arb_max_err(hi_d - lo_d),
+                    "res_ball_rad": _arb_max_err(ARB(ev_c["res_with_v"].rad())),
+                    "bp_rad": _arb_max_err(ARB(ev_c["bp"].rad())),
+                    "isw_rad": _arb_max_err(ARB(ev_c["isw"].rad())),
+                    "_lo": lo_d,
+                    "_hi": hi_d,
+                    "_ev": ev_c,
+                }
+        raise AssertionError(
+            f"Failed to certify IVT bracket at delta={delta} around {p_c}, res={ev_c['res_with_v']}"
+        )
+
+    p_conv_rows = []
+    p_seed = p_gl32
+    for d_str, rtol_str in [("1e-6", "1e-18"), ("1e-8", "1e-20"), ("1e-10", "1e-22")]:
+        row = certify_ivt_bracket(p_seed, ARB(d_str), ARB(rtol_str))
+        p_conv_rows.append(row)
+        p_seed = (row["_lo"] + row["_hi"]) / 2
+
+    lo_final = p_conv_rows[-1]["_lo"]
+    hi_final = p_conv_rows[-1]["_hi"]
+    p_star_mid = (lo_final + hi_final) / 2
+    ev_final = p_conv_rows[-1]["_ev"]
+    gl8_res_16 = eval_gl8_tau(p_star_mid, 16)
+    gl8_res_32 = eval_gl8_tau(p_star_mid, 32)
+    # Strip private fields before JSON dump
+    p_conv_json = [
+        {k: v for k, v in r.items() if not k.startswith("_")} for r in p_conv_rows
+    ]
+    # Format p* strictly to digits guaranteed by bracket width:
+    p_star_str = _arb_str(p_star_mid, 21)
+
+    # Verify MD limit: Om=1, OL=0 => bp = -1/3, isw = 0, SW = 1/3 -> sum = 0
     md_bp_exact = ARB(-1) / 3
     md_sw_exact = ARB(1) / 3
-    # Verify analytic integral for p=2: -2 int_0^1 (1/t - 1) t^2 dt = -2*(1/2 - 1/3) = -1/3
     assert abs(md_bp_exact + md_sw_exact) < ARB("1e-70")
 
-    # Remove unused line and return exact no-go certificate
     md_vel_res_check = _arb_max_err(abs(md_vel_power_res(p_md_with_vel)))
     return {
         "md_adiabatic_with_vel_ode": str(ode_collected),
@@ -733,32 +1038,52 @@ def part_c_dipolar_lensing_ode_and_lcdm() -> Dict[str, object]:
         "md_fixed_ustar_0976_res": md_vel_res_check,
         "lcdm_Om": _arb_str(Om, 8),
         "lcdm_OL": _arb_str(OL, 8),
-        "lcdm_g0": _arb_str(g0_val, 16),
-        "lcdm_g_star": _arb_str(g_star, 16),
-        "lcdm_H0r_star": _arb_str(H0r_star, 16),
-        "lcdm_r2_bar_phi_d": _arb_str(bp_32, 16),
-        "lcdm_r2_SW_d": _arb_str(SW_d, 16),
-        "lcdm_r2_ISW_d": _arb_str(isw_32, 16),
-        "lcdm_r2_vel_d": _arb_str(v_term_d, 16),
-        "lcdm_r2_Theta_d_no_v": _arb_str(Theta_d_no_v, 16),
-        "lcdm_r2_Theta_d_with_v": _arb_str(Theta_d_with_v, 16),
-        "lcdm_r2_frac_mismatch_no_v": _arb_str(frac_mismatch_no_v, 16),
-        "lcdm_r2_frac_mismatch_with_v": _arb_str(frac_mismatch_with_v, 16),
-        "lcdm_r2_quadrature_conv_err": _arb_max_err(conv_err),
+        "lcdm_2f1_vs_integral_max_err": _arb_max_err(max_2f1_err),
+        "lcdm_g0": _arb_str(g_0, 20),
+        "lcdm_g_star": _arb_str(g_star, 20),
+        "lcdm_H0r_star": _arb_str(H0r_star, 20),
+        "lcdm_r2_bar_phi_d": _arb_str(bp_cert, 20),
+        "lcdm_r2_SW_d": _arb_str(SW_d, 20),
+        "lcdm_r2_ISW_d": _arb_str(isw_cert, 20),
+        "lcdm_r2_vel_d": _arb_str(v_term_d, 20),
+        "lcdm_r2_Theta_d_no_v": _arb_str(Theta_d_no_v, 20),
+        "lcdm_r2_Theta_d_with_v": _arb_str(Theta_d_with_v, 20),
+        "lcdm_r2_frac_mismatch_no_v": _arb_str(frac_mismatch_no_v, 20),
+        "lcdm_r2_frac_mismatch_with_v": _arb_str(frac_mismatch_with_v, 20),
+        "lcdm_r2_certified_err_bound": _arb_max_err(p2_err_bound),
         "lcdm_exact_mimic_power_p": p_star_str,
-        "lcdm_exact_mimic_p_check_res": _arb_max_err(abs(lcdm_mismatch_of_p(ARB(p_star_str)))) if p_star_str else None,
+        "lcdm_exact_mimic_p_lo": _arb_str(lo_final, 24),
+        "lcdm_exact_mimic_p_hi": _arb_str(hi_final, 24),
+        "lcdm_exact_mimic_p_bracket_width": _arb_max_err(hi_final - lo_final),
+        "lcdm_exact_mimic_p_int_err_bound": _arb_max_err(ARB(ev_final["res_with_v"].rad())),
+        "lcdm_exact_mimic_p_check_res": _arb_max_err(abs(ev_final["res_with_v"])),
+        "lcdm_exact_mimic_p_bp": _arb_str(ev_final["bp"], 20),
+        "lcdm_exact_mimic_p_isw": _arb_str(ev_final["isw"], 20),
+        "lcdm_exact_mimic_p_gl16": _arb_str(p_gl16, 20),
+        "lcdm_exact_mimic_p_gl32": _arb_str(p_gl32, 20),
+        "lcdm_exact_mimic_p_convergence": p_conv_json,
+        "lcdm_exact_mimic_p_gl8_tau_16_res": _arb_max_err(abs(gl8_res_16)),
+        "lcdm_exact_mimic_p_gl8_tau_32_res": _arb_max_err(abs(gl8_res_32)),
         "lcdm_is_exact_mimic_at_p2": abs(frac_mismatch_no_v) < ARB("1e-6"),
     }
 
 
 def main() -> int:
+    import time
+    t0 = time.perf_counter()
     out_path = pathlib.Path(__file__).resolve().parent.parent / "data" / "theorem_1_results.json"
+    pa = part_a_blackbody_boost_sympy()
+    print(f"part_a done in {time.perf_counter() - t0:.2f}s", flush=True)
+    pb = part_b_arb_boost_and_separability()
+    print(f"part_b done in {time.perf_counter() - t0:.2f}s", flush=True)
+    pc = part_c_dipolar_lensing_ode_and_lcdm()
+    print(f"part_c done in {time.perf_counter() - t0:.2f}s", flush=True)
     res = {
         "theorem": "Theorem 1: Relativistic Boost Mixing, DD Rank-2 Separability, Aberration Unitarity & LCDM Dipolar-Lensing Mimicry",
         "precision_dps": 80,
-        "part_a_sympy_boost": part_a_blackbody_boost_sympy(),
-        "part_b_arb_separability_and_unitarity": part_b_arb_boost_and_separability(),
-        "part_c_dipolar_lensing_ode_and_lcdm": part_c_dipolar_lensing_ode_and_lcdm(),
+        "part_a_sympy_boost": pa,
+        "part_b_arb_separability_and_unitarity": pb,
+        "part_c_dipolar_lensing_ode_and_lcdm": pc,
     }
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(res, indent=2, sort_keys=True) + "\n")

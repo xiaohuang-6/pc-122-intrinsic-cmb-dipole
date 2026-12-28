@@ -2,5 +2,5 @@ CHECK_ALL=PASS
 MANIFEST_FILES_VERIFIED=23
 PYC_COUNT=0
 LEAK_HITS=0
-TAMPER_TESTS_REJECTED=22/22
-SUMMARY_JSON={"claim_type": "partial_result", "cpp_crosscheck": "PASS", "desi_qso_sep_deg": "58.0754", "eb_ln10_factor_missing": "2.302585", "finding_count": 9, "ks_lim_yinf": "-1/5", "lcdm_d_int_rms_uK": "53.907", "lcdm_iso_D1_Sc": "-0.27445", "lcdm_r2_mismatch": "-0.03308", "leak_hits": 0, "manifest_files_verified": 23, "manual_audit_count": 5, "nilc_iso3D_95_mK": "3.0303", "problem": "PC-000122", "pyc_count": 0, "quad_cv_floor_over_D1": "7.4415", "smica_iso3D_95_mK": "2.9521", "source_count": 19, "tamper_tests_rejected": "22/22", "trace_events": 11, "z_1p5mK_under_LCDM": "48.20"}
+TAMPER_TESTS_REJECTED=25/25
+SUMMARY_JSON={"claim_type": "partial_result", "cpp_crosscheck": "PASS", "desi_qso_sep_deg": "58.0754", "eb_ln10_factor_missing": "2.302585", "finding_count": 9, "ks_lim_yinf": "-1/5", "lcdm_d_int_rms_uK": "45.919", "lcdm_iso_D1_Sc": "-0.27445", "lcdm_mimic_p_cert": "1.958939898357", "lcdm_r2_mismatch": "-0.03308", "leak_hits": 0, "manifest_files_verified": 23, "manual_audit_count": 5, "nilc_iso3D_95_mK": "3.0303", "problem": "PC-000122", "pyc_count": 0, "quad_cv_char_dint_over_D1": "2.7279", "quad_cv_sigma_dint2_over_D1sq": "7.4415", "smica_iso3D_95_mK": "2.9521", "source_count": 19, "tamper_tests_rejected": "25/25", "trace_events": 15, "z_1p5mK_under_LCDM": "56.58"}

@@ -182,6 +182,35 @@ int main() {
     const double fs = 0.34;
     double schur_cond_034 = (3.0 - 2.0 * fs) / fs;
 
+    // 6. Aberrated rest-frame blackbody quadrupole & octupole check at nu = 217 GHz
+    //    (d_int = 0.0005, beta = D1 - d_int, D1 = 3.36208e-3 / 2725.48)
+    const double nu0_GHz = (1.380649e-23 * 2.72548 / 6.62607015e-34) / 1e9;
+    const double x217 = 217.0 / nu0_GHz;
+    const double Q217 = (x217 / 2.0) * std::cosh(x217 / 2.0) / std::sinh(x217 / 2.0);
+    const double b0_217 = 1.0 / (std::exp(x217) - 1.0);
+    const double K_217 = x217 * std::exp(x217) / ((std::exp(x217) - 1.0) * (std::exp(x217) - 1.0));
+    const double D1_obs = 3.36208e-3 / 2.72548;
+    const double dint_t = 0.0005;
+    const double beta_t = D1_obs - dint_t;
+    const double gam_t = 1.0 / std::sqrt(1.0 - beta_t * beta_t);
+    auto L_aberr = [&](double bv, double dv, double mup) {
+        double gv = 1.0 / std::sqrt(1.0 - bv * bv);
+        double mur = (mup - bv) / (1.0 - bv * mup);
+        double arg = x217 * gv * (1.0 - bv * mup) / (1.0 + dv * mur);
+        return (1.0 / (std::exp(arg) - 1.0) - b0_217) / K_217;
+    };
+    double p2_aberr = 2.5 * composite_gl4(
+        [&](double mup) { return L_aberr(beta_t, dint_t, mup) * legendre_P(2, mup); }, -1.0, 1.0, 64);
+    double p2_lo = (2.0 / 3.0) * (Q217 * D1_obs * D1_obs - dint_t * dint_t);
+    double p2_aberr_err = std::fabs(p2_aberr - p2_lo);
+    (void)gam_t;
+    const double eps_fd = 1e-9;
+    double p2_p = 2.5 * composite_gl4(
+        [&](double mup) { return L_aberr(D1_obs - eps_fd, eps_fd, mup) * legendre_P(2, mup); }, -1.0, 1.0, 64);
+    double p2_m = 2.5 * composite_gl4(
+        [&](double mup) { return L_aberr(D1_obs + eps_fd, -eps_fd, mup) * legendre_P(2, mup); }, -1.0, 1.0, 64);
+    double p2_slope_ratio = std::fabs(((p2_p - p2_m) / (2.0 * eps_fd)) / (-(2.0 / 3.0) * D1_obs));
+
     std::cout << std::setprecision(15);
     std::cout << "{\n";
     std::cout << "  \"boost_beta01_a0\": " << a0 << ",\n";
@@ -202,7 +231,10 @@ int main() {
     std::cout << "  \"desi_sep_qso_deg\": " << sep_qso << ",\n";
     std::cout << "  \"desi_sep_lrg_deg\": " << sep_lrg << ",\n";
     std::cout << "  \"desi_sep_elg_deg\": " << sep_elg << ",\n";
-    std::cout << "  \"schur_cond_fsky034\": " << schur_cond_034 << "\n";
+    std::cout << "  \"schur_cond_fsky034\": " << schur_cond_034 << ",\n";
+    std::cout << "  \"aberr_217_p2_dint0005\": " << p2_aberr << ",\n";
+    std::cout << "  \"aberr_217_p2_err\": " << p2_aberr_err << ",\n";
+    std::cout << "  \"aberr_217_p2_slope_ratio\": " << p2_slope_ratio << "\n";
     std::cout << "}\n";
     return 0;
 }

@@ -3,7 +3,7 @@
 **Problem:** [PC-122 (`PC-000122`)](https://openrsi.foundation/openrsi-physics/#commons/p/PC-000122) — *Intrinsic component of the cosmic microwave background temperature dipole* (`Cosmology / CMB & large-scale anomalies`, `has_checker: false`).  
 **Claim status:** **`partial result`**. Determining whether a nonzero intrinsic cosmic microwave background temperature dipole exists—and resolving the ~5–6$\sigma$ discrepancy between the kinematic dipole inferred from large-scale-structure (LSS) number counts and the CMB dipole—remains an open observational and theoretical problem. Nothing in this work claims to decide whether an intrinsic dipole is present in nature.
 
-All symbolic proofs use **SymPy 1.14.0**; all high-precision integrals, roots, matrix singular values, and statistical quantiles use **80-decimal-digit `python-flint 0.9.0` Arb ball arithmetic**; numerical ODE/Fisher suites run deterministically via **NumPy/SciPy** (`scripts/run_slurm_computations.py`, Slurm job `64031325`, node `nid004182`, `0.4857 s`); independent checks run in **zero-warning C++17** (`-std=c++17 -O2 -Wall -Wextra -Werror`, `scripts/crosscheck.cpp`, including a $10^6$-draw Monte Carlo quantile check). All equation and table numbers cited for audited papers were visually checked against rendered PDF pages; papers inspected only from LaTeX are cited by section/result rather than equation number.
+All symbolic proofs use **SymPy 1.14.0**; all high-precision integrals, roots, matrix singular values, and statistical quantiles use **80-decimal-digit `python-flint 0.9.0` Arb ball arithmetic**; numerical ODE/Fisher suites run deterministically via **NumPy/SciPy** (`scripts/run_slurm_computations.py`, Slurm jobs `64031325` / Rev-1 `64068307` (`nid004101`, `2.1768 s`) and Theorem 1 Rev-1 `64068799` (`nid004072`, `00:02:24`)); independent checks run in **zero-warning C++17** (`-std=c++17 -O2 -Wall -Wextra -Werror`, `scripts/crosscheck.cpp`, including a $10^6$-draw Monte Carlo quantile check and aberrated 217 GHz blackbody check). All equation and table numbers cited for audited papers were visually checked against rendered PDF pages; papers inspected only from LaTeX are cited by section/result rather than equation number.
 
 ---
 
@@ -13,12 +13,12 @@ A live search of `OpenRSI-Foundation/physics-commons` (`--state all`) for `PC-12
 
 | Contribution | Prior Art | What Is New Here |
 |---|---|---|
-| **Theorem 1A/1B** | Ferreira & Quartin (2021, `arXiv:2107.10846v2`) derived $O(2)$ blackbody Dipole-Distortion (DD) and discussed quadrupole degeneracy qualitatively; Chluba (2011, `arXiv:1102.3415`) studied boost mixing | Exact symbolic $O(3)$ boosted blackbody expansion with closed-form cubic distortion $Q_2(x) = Q(x)^2 - x^2/12 - 2Q(x) + 1$ and octupole factorization; exact rank-2 DD quadrupole conditioning (`7.29` HFI, `6.80` PIXIE) and cosmic-variance floor `7.4415 D_1` (`25.02 mK`); exact aberration-kernel unitarity certified to `2.78e-24` ($\ell \le 3$, $\beta=0.1$, $L_{\mathrm{trunc}}=13$). |
-| **Theorem 1C** | Roldan, Notari & Quartin (2016, `arXiv:1603.02664v2` p. 10 Eqs. (3.27)–(3.29)) dropped the emitter velocity term $v_g^d$ and solved $\phi_d(r)\propto r^2$ in pure matter domination (MD) | Exact symbolic inductive **no-go theorem**: retaining $v_g^d$ in Eq. (3.27) yields a 3rd-order Fuchsian ODE whose *unique* analytic-at-origin solution is $\phi_d(r) \equiv 0$ (both adiabatic and isocurvature); exact flat-$\Lambda\mathrm{CDM}$ evaluation shows $r^2$ fails mimicry by `-3.31%` (no $v_g^d$) / `+3.69%` (with $v_g^d$), shifting exact mimicry to $p = 1.9589$. |
+| **Theorem 1A/1B** | Ferreira & Quartin (2021, `arXiv:2107.10846v2`) derived $O(2)$ blackbody Dipole-Distortion (DD) and discussed quadrupole degeneracy qualitatively; Chluba (2011, `arXiv:1102.3415`) studied boost mixing | Exact symbolic $O(3)$ boosted blackbody expansion evaluating the rest-frame intrinsic dipole at the **exact aberrated rest-frame direction** $\hat n(\hat n')$ (all-orders 3D unit norm verified symbolically), proving **zero linear response** to $\mathbf{d}_{\mathrm{int}}$ at fixed $\mathbf{D}_1$ across the full $O(2)$ sky and $O(3)$ $2(Q-1)$ octupole term; closed-form $Q_2(x) = Q(x)^2 - x^2/12 - 2Q(x) + 1$; quadratic-sensitivity cosmic-variance floor $\sigma(d_{\mathrm{int}}^2)/D_1^2 \ge 7.4415$ (characteristic $|d_{\mathrm{int}}| = 2.7279\,D_1 = 9.171\,\mathrm{mK}$); exact aberration-kernel unitarity certified to `2.78e-24` ($\ell \le 3$, $\beta=0.1$, $L_{\mathrm{trunc}}=13$). |
+| **Theorem 1C** | Roldan, Notari & Quartin (2016, `arXiv:1603.02664v2` p. 10 Eqs. (3.27)–(3.29)) dropped the emitter velocity term $v_g^d$ and solved $\phi_d(r)\propto r^2$ in pure matter domination (MD) | Exact symbolic inductive **no-go theorem**: retaining $v_g^d$ in Eq. (3.27) yields a 3rd-order Fuchsian ODE whose *unique* analytic-at-origin solution is $\phi_d(r) \equiv 0$ (both adiabatic and isocurvature); exact flat-$\Lambda\mathrm{CDM}$ evaluation via closed-form ${}_2F_1$ + split-endpoint certified `flint.acb.integral` + monotone Arb tail bound shows $r^2$ fails mimicry by `-3.308%` (no $v_g^d$) / `+3.691%` (with $v_g^d$), with IVT-certified mimicry exponent $p^* = 1.9589398983572600357 \pm 10^{-19}$ (integration error bound `4.481e-24`). |
 | **Theorem 2A–2D** | Ellis & Baldwin (1984); von Hausegger (2024, `arXiv:2404.07929`); Bonnefous (2026, `arXiv:2602.05700v1`); Mittal & Lewis (2026, `arXiv:2605.27520v1`) | Exact photon-counting vs. energy-integrating passband shift $\Delta\alpha$; exact $O(\beta^3)$ dipole coefficient $-p(p-3)(p+1)/15$ (vanishing at $p=3$) plus non-power-law curvature shift; exact Cauchy–Schwarz multi-cut Fisher identity (`+33.08%` Fisher on Schechter $s_g=0.7$, exact `0` on pure power laws); exact sharp-redshift-boundary theorem; exact closed-form Eddington flux-noise shift $\tilde\alpha_{\mathrm{obs}} = \alpha(S_*) - c_\alpha x \sigma_{\ln S}^2$; exact catch of missing $1/\ln 10$ in `arXiv:2602.05700v1` p. 4 Eq. (23). |
 | **Theorem 3** | Erickcek, Carroll & Kamionkowski (2008, `arXiv:0808.1570`); Domènech et al. (2022, `arXiv:2207.01569`); Chen, Han & Qiu (2025, `arXiv:2507.20462v1`); Martin et al. (2025, `arXiv:2512.03867v1`) | Universal $O(k r_{\mathrm{dec}})$ adiabatic dipole cancellation for *arbitrary* smooth $w(\tau)$ and anisotropic stress $\pi_{\mathrm{AS}}(\tau)$; exact Kodama–Sasaki RD+MD solution + RD+MD+baryon+$\Lambda$ ODE resolving the factor-`1.525` difference between Domènech+22 (`-0.18`) and Chen+25 (`-0.27`, verified to `1.6–2.4%`); exact vector inequality (`3.31x` vs. Eq. (2.12)) and $T_0^2$ catch (Eq. (4.9)); exact tilted Bianchi V Riccati ODE audit catching spurious $1/H$ and $H_0^3$ in `arXiv:2512.03867v1` p. 3 Eq. (21). |
 | **Theorem 4** | Ferreira & Quartin (2021, `arXiv:2011.08385v2` Table III); Wu & Xia (2026, `arXiv:2608.30914v1` Table III) | Closed-form 3D vector Gaussian marginalization over $(\beta, L_d)$ and Savage–Dickey Bayes factors quantifying exact prior sensitivity (`2.95/3.03 mK` flat Cartesian, `2.09/2.16 mK` flat radial, `3.22/3.29 mK` full $L_d$ vs. `<3.6/<3.7 mK` published) and joint SMICA+LSS tension ($\chi^2_3 = 17.81$ even with free $d_{\mathrm{int}}$); full 3D vector audit of DESI DR1 Table III (`LRG/ELG/QSO` internal $\chi^2 = 129.73$ on 6 dof) and Eq. (13) $a^3/H_0^2$ catch; closed-form polar-cap Schur condition number $(3-2f_{\mathrm{sky}})/f_{\mathrm{sky}}$ and $f_{\mathrm{sky}}^{-3/2}$ error scaling. |
-| **Slurm Suite** | Individual single-topic calculations in the papers above | Unified reproducible comparison of: (A) continuous scale-invariant $P_S = A_I \theta(k_{\max}-k)$ quadrupole bound failure for $A_I \le 1$; (B) exact $\Lambda\mathrm{CDM}$ intrinsic dipole rms `53.91 uK` (cleanly separated from the subhorizon observer kinematic velocity `410.8 km/s`); (C) correlated $2\times 2$ $(\beta^A, \beta^D)$ Fisher forecasts showing `<0.9%` marginalization inflation up to $\ell_{\max}=5000$ and the irreducible $L_d/\sqrt{3}$ floor (`0.325 mK`) without external delensing. |
+| **Slurm Suite** | Individual single-topic calculations in the papers above | Unified reproducible comparison of: (A) continuous scale-invariant $P_S = A_I \theta(k_{\max}-k)$ quadrupole bound failure for $A_I \le 1$; (B) zero-overlap local-velocity-subtracted $\Lambda\mathrm{CDM}$ intrinsic dipole rms `45.92 uK` at $k_{\mathrm{cut}}=H_0$ (amplitudes combined before squaring, $v_{\mathrm{dec}}$ retained at all $k$, sharp/top-hat cutoff scans and exact $\chi^2_3$ tail probabilities); (C) correlated $2\times 2$ $(\beta^A, \beta^D)$ Fisher forecasts showing `<0.9%` marginalization inflation up to $\ell_{\max}=5000$ and the irreducible $L_d/\sqrt{3}$ floor (`0.325 mK`) without external delensing. |
 
 ---
 
@@ -26,24 +26,33 @@ A live search of `OpenRSI-Foundation/physics-commons` (`--state all`) for `PC-12
 
 Source: `scripts/prove_theorem_1.py` $\to$ `data/theorem_1_results.json` (80-dps Arb + SymPy 1.14).
 
-### 2.1 Exact $O(3)$ Boosted Blackbody Expansion
+### 2.1 Exact $O(3)$ Boosted Blackbody Expansion (Aberrated Rest-Frame Intrinsic Dipole)
 
-For a blackbody with intrinsic dipole $d_{\mathrm{int}}$ observed by a boosted frame moving at velocity $\beta$ (with $\gamma = (1-\beta^2)^{-1/2}$, $\mu = \hat n'\cdot\hat\beta$, $D_1 = \beta + d_{\mathrm{int}}$, and dimensionless frequency $x = h\nu'/(k_B T_0)$), the photon-energy argument is $x_{\mathrm{rest}} = x\gamma(1-\beta\mu)/(1+d_{\mathrm{int}}\mu)$. Defining $K(x) = T_0\,\partial B_\nu/\partial T = x e^x/(e^x-1)^2$ and $Q(x) = (x/2)\coth(x/2)$, the linearized temperature perturbation $L(x,\mu) = (n_{\mathrm{obs}} - n_0)/K(x)$ satisfies identically (SymPy residual `0`):
+For a blackbody with **rest-frame** intrinsic dipole $T_{\mathrm{rest}}(\hat n) = T_0(1 + \mathbf{d}_{\mathrm{int}}\cdot\hat n)$ observed by a frame moving at velocity $\boldsymbol\beta$ ($\gamma = (1-\beta^2)^{-1/2}$, observer-frame line-of-sight $\hat n'$, $\mu' = \hat n'\cdot\hat\beta$, total dipole $\mathbf{D}_1 = \boldsymbol\beta + \mathbf{d}_{\mathrm{int}}$, dimensionless frequency $x = h\nu'/(k_B T_0)$), the photon arriving along $\hat n'$ originated from the **exact aberrated rest-frame direction**
 
-$$L_1 = D_1 \mu, \qquad L_2 = -\frac{\beta^2}{2} + D_1^2 Q(x)\mu^2 + \beta D_1 \mu^2 - D_1^2 \mu^2,$$
+$$\hat n(\hat n') = \frac{\hat n' + \bigl[\frac{\gamma^2}{\gamma+1}(\boldsymbol\beta\cdot\hat n') - \gamma\bigr]\boldsymbol\beta}{\gamma(1 - \boldsymbol\beta\cdot\hat n')}, \qquad \mu_{\mathrm{rest}} = \frac{\mu' - \beta}{1 - \beta\mu'} \quad (\text{aligned}),$$
 
-and at third order $L_3 = T_3 + 2(Q(x)-1)T_1 T_2 + Q_2(x) T_1^3$, where the exact closed-form cubic distortion coefficient is
+whose unit norm $|\hat n|^2 = 1$ on $|\hat n'| = 1$ holds identically to all orders in $\boldsymbol\beta$ (verified symbolically via polynomial remainder mod $(|\hat n'|^2 - 1)$ and $(|\boldsymbol\beta|^2 - (1 - \gamma^{-2}))$, residual `0`). The photon-energy argument is $x_{\mathrm{rest}} = x\gamma(1-\beta\mu')/(1 + \mathbf{d}_{\mathrm{int}}\cdot\hat n(\hat n'))$. Defining $K(x) = T_0\,\partial B_\nu/\partial T = x e^x/(e^x-1)^2$ and $Q(x) = (x/2)\coth(x/2)$, the linearized temperature perturbation $L(x,\mu') = (n_{\mathrm{obs}} - n_0)/K(x)$ satisfies identically in the aligned case (SymPy residual `0`):
+
+$$L_1 = D_1 \mu', \qquad L_2 = -\frac{\beta^2}{2} - \beta d_{\mathrm{int}} + \bigl(Q(x) D_1^2 - d_{\mathrm{int}}^2\bigr)\mu'^2 = -\frac{D_1^2}{2} + \frac{d_{\mathrm{int}}^2}{2} + \bigl(Q(x) D_1^2 - d_{\mathrm{int}}^2\bigr)\mu'^2,$$
+
+and in full non-aligned 3D (verified symbolically, residual `0`),
+
+$$L_2(\nu', \hat n') = -\frac{D_1^2}{2} + \frac{d_{\mathrm{int}}^2}{2} + Q(x)(\mathbf{D}_1\cdot\hat n')^2 - (\mathbf{d}_{\mathrm{int}}\cdot\hat n')^2.$$
+
+Relative to an un-aberrated observer-frame dipole pattern $\mathbf{d}_{\mathrm{int}}\cdot\hat n'$, aberration shifts $L_2$ by $-\beta d_{\mathrm{int}}(1 - \mu'^2)$ (changing the $P_2$ coefficient by $+\frac{2}{3}\beta d_{\mathrm{int}}$ and replacing $-D_1 d_{\mathrm{int}}$ with $-d_{\mathrm{int}}^2$). At third order $L_3 = T_3 + 2(Q(x)-1)T_1 T_2 + Q_2(x) T_1^3$, where the exact closed-form cubic distortion coefficient is
 
 $$Q_2(x) = Q(x)^2 - \frac{x^2}{12} - 2Q(x) + 1,$$
 
 with certified limits $Q(x)\to 1$, $Q_2(x)\to 0$ as $x\to 0$ (Rayleigh–Jeans) and $Q(x) \sim x/2$, $Q_2(x) \sim x^2/6$ as $x\to\infty$ (Wien). Projecting onto Legendre polynomials $P_0, P_1, P_2, P_3$ gives:
 
-- **Monopole $O(2)$:** $-\beta^2/2 + D_1^2(Q(x)-1)/3 + \beta D_1/3$.
-- **Quadrupole $O(2)$ ($P_2$):** $\frac{2}{3}\bigl(D_1^2 Q(x) - D_1 d_{\mathrm{int}}\bigr)$.
-- **Octupole $O(3)$ ($P_3$):** $\frac{2}{5}\bigl(\beta^2 D_1 + 2(Q(x)-1)\beta D_1^2 + Q_2(x) D_1^3\bigr)$.
-- **Cross-term with $T$-fluctuations:** $\bigl[\beta + 2(Q(x)-1)D_1\bigr]\mu\,\delta T/T_0$.
+- **Monopole $O(2)$:** $-\frac{D_1^2}{2} + \frac{d_{\mathrm{int}}^2}{6} + \frac{Q(x) D_1^2}{3}$.
+- **Quadrupole $O(2)$ ($P_2$):** $\frac{2}{3}\bigl(Q(x)\,D_1^2 - d_{\mathrm{int}}^2\bigr)$.
+- **Octupole $O(3)$ ($P_3$):** $\frac{2}{5}\bigl[Q_2(x)\,D_1^3 + 2(Q(x)-1)\,D_1(D_1^2 - d_{\mathrm{int}}^2) + (D_1^3 - 3 D_1 d_{\mathrm{int}}^2 + 2 d_{\mathrm{int}}^3)\bigr]$.
+- **Cancellation of linear response at fixed $\mathbf{D}_1$:** Because $\beta^2 + 2\beta d_{\mathrm{int}} = D_1^2 - d_{\mathrm{int}}^2$ and $-\frac{1}{2}\beta^2 - \beta d_{\mathrm{int}} = -\frac{1}{2}D_1^2 + \frac{1}{2}d_{\mathrm{int}}^2$, we obtain $\partial L_2/\partial d_{\mathrm{int},i}\big|_{d_{\mathrm{int}}=0,\mathbf{D}_1} \equiv 0$ across the entire sky (monopole and quadrupole) in full 3D, $\partial P_2/\partial d_{\mathrm{int}}\big|_{d_{\mathrm{int}}=0,D_1} \equiv 0$, $\partial P_3/\partial d_{\mathrm{int}}\big|_{d_{\mathrm{int}}=0,D_1} \equiv 0$, and zero linear derivative in the 3D $O(3)$ $2(Q-1)T_1 T_2$ term (all verified symbolically with residual `0`).
+- **Cross-term with rest-frame $T$-fluctuations:** The multiplicative modulation of $\delta T(\hat n)/T_0$ at $O(1)$ is $\bigl[\beta + 2(Q(x)-1)D_1\bigr]\mu'\,\delta T(\hat n)/T_0$, while $\delta T(\hat n)$ itself shifts by the standard aberration term $-\beta(1-\mu'^2)\,\partial_{\mu'}(\delta T/T_0)$.
 
-### 2.2 Rank-2 DD Separability, Cosmic-Variance Floor & Aberration Unitarity
+### 2.2 Rank-2 DD Separability, Quadratic Cosmic-Variance Floor & Aberration Unitarity
 
 Evaluating at $T_0 = 2.72548\,\mathrm{K}$ ($\nu_0 = 56.7898\,\mathrm{GHz}$), the Planck HFI $(100, 143, 217, 353)\,\mathrm{GHz}$ distortion factors $(Q, Q_2, 2Q-1)$ are:
 
@@ -54,7 +63,18 @@ Evaluating at $T_0 = 2.72548\,\mathrm{K}$ ($\nu_0 = 56.7898\,\mathrm{GHz}$), the
 | 217.0 | 3.8211 | 1.9961 | 1.9922 | -0.2245 |
 | 353.0 | 6.2159 | 3.1204 | 4.2408 | +1.2763 |
 
-The quadrupole $(D_1^2,\, D_1 d_{\mathrm{int}})$ design matrix has singular values $(4.5899, 0.6297)$ and condition number `7.2893` for Planck HFI (`11.6847, 1.7183`, condition number `6.8001` for PIXIE-like channels). With cosmic-variance quadrupole noise $\sqrt{D_2}$ alone, the irreducible floor on $d_{\mathrm{int}}$ from the spectral quadrupole is **`7.4415 D_1`** (`25.02 mK`) for $\Lambda\mathrm{CDM}$ $D_2 = 1016\,\mu\mathrm{K}^2$ and **`3.5097 D_1`** for the observed low quadrupole $D_2 = 226\,\mu\mathrm{K}^2$. For a hypothetical $1\,\mathrm{nK}$ octupole sensitivity, measuring $\beta$ at known $D_1$ reaches $\sigma(\beta)/D_1 = 0.4608$ (HFI) and `0.1285` (PIXIE), and a $10\%$ $d_{\mathrm{int}}$ determination from $P_3$ alone would require `0.591 nK` (HFI) or `2.122 nK` (PIXIE).
+Direct non-perturbative 80-dps `flint.acb.integral` projections of the aberrated blackbody at $217\,\mathrm{GHz}$ ($D_1 = 1.23357\times 10^{-3}$) match the $O(2)$ quadrupole and $O(3)$ octupole across $d_{\mathrm{int}} \in \{0, 2\times 10^{-4}, 5\times 10^{-4}, D_1\}$ to `7.6e-16`–`7.7e-13` ($P_2$) and `1.4e-16`–`1.6e-15` ($P_3$) (independently confirmed in C++17 at $d_{\mathrm{int}} = 5\times 10^{-4}$: `P2` err `4.971e-13`). Centered finite differences at fixed $D_1$ verify suppression of the linear slope relative to the un-aberrated value by `6.075e-6` ($P_2$; C++17 `1.077e-5`) and `6.342e-6` ($P_3$), matching residual $O(D_1^2)$ higher-order terms.
+
+The quadrupole frequency design matrix $[Q(x_i), 1]$ has singular values $(4.5899, 0.6297)$ and condition number `7.2893` for Planck HFI (`11.6847, 1.7183`, condition number `6.8001` for PIXIE-like channels). Because the frequency-independent $P_2$ term is $-\frac{2}{3} d_{\mathrm{int}}^2 + P_2^{\mathrm{prim}}$ rather than $-\frac{2}{3} D_1 d_{\mathrm{int}} + P_2^{\mathrm{prim}}$, primordial quadrupole cosmic variance bounds **$d_{\mathrm{int}}^2$**, not $d_{\mathrm{int}}$ linearly:
+
+- **$\Lambda\mathrm{CDM}$ $D_2 = 1016\,\mu\mathrm{K}^2$:** $\sigma(d_{\mathrm{int}}^2) \ge 1.1324\times 10^{-5}$, i.e., $\sigma(d_{\mathrm{int}}^2)/D_1^2 \ge \mathbf{7.4415}$. This corresponds to a characteristic $\mathrm{SNR}=1$ intrinsic dipole scale $|d_{\mathrm{int}}| = \mathbf{2.7279\,D_1}$ (**`9.171 mK`**; one-sided 95% null-sky aligned bound `3.4986 D_1 = 11.76 mK`). Evaluated at a fiducial $d_{\mathrm{int}} = D_1$, the local linear Cramér–Rao error is $\sigma(d_{\mathrm{int}}) = \sigma(d_{\mathrm{int}}^2)/(2 d_{\mathrm{int}}) = 3.7207\,D_1$, **diverging as $1/d_{\mathrm{int}}$ as $d_{\mathrm{int}}\to 0$**.
+- **Observed $D_2 = 226\,\mu\mathrm{K}^2$:** $\sigma(d_{\mathrm{int}}^2)/D_1^2 \ge 3.5097$, characteristic $|d_{\mathrm{int}}| = \mathbf{1.8734\,D_1}$ (`6.299 mK`).
+
+Similarly, in the $O(3)$ octupole with known $D_1$, the frequency-dependent basis $[2(Q(x)-1), 1]$ constrains $D_1(D_1^2 - d_{\mathrm{int}}^2)$ (hence **$d_{\mathrm{int}}^2$**) independently of $P_3^{\mathrm{prim}}$:
+
+- At $\sigma_{P_3} = 10^{-9}$ (`2.725 nK` per channel; correcting an earlier prose label): $\sigma(d_{\mathrm{int}}^2)/D_1^2 = 0.4608$ (HFI, 2-param) / `1.2080` (HFI, 3-param) and `0.1285` (PIXIE, 2-param).
+- At exact $\sigma_{P_3} = 1.0\,\mathrm{nK}$ per channel (`3.669e-10`): $\sigma(d_{\mathrm{int}}^2)/D_1^2 = 0.1691$ (HFI; $\mathrm{SNR}=1$ at $|d_{\mathrm{int}}| = 0.4112\,D_1$) and `0.04713` (PIXIE; $\mathrm{SNR}=1$ at $|d_{\mathrm{int}}| = 0.2171\,D_1$).
+- Required per-channel $P_3$ noise (known $D_1$): achieving $\sigma(d_{\mathrm{int}}^2)/D_1^2 = 0.1$ ($\mathrm{SNR}=1$ at $|d_{\mathrm{int}}| = 0.316\,D_1$) requires `0.591 nK` (HFI) / `2.122 nK` (PIXIE); achieving **$\mathrm{SNR}=1$ at $|d_{\mathrm{int}}| = 0.1\,D_1$** ($\sigma(d_{\mathrm{int}}^2)/D_1^2 = 0.01$) requires **`0.0591 nK` (HFI)** / **`0.2122 nK` (PIXIE)** ($10\times$ tighter than a linear estimate); local 10% linear precision at fiducial $d_{\mathrm{int}} = D_1$ requires `1.183 nK` (HFI) / `4.244 nK` (PIXIE).
 
 Exact thermodynamic boost multipoles $a_\ell$ ($\ell = 0,1,2,3$) match closed-form Arb integrals at $\beta = 0.00123357, 0.01, 0.1$ with `max_exact_thermo_err = 0.0` (verified independently in C++17 at $\beta=0.1$: $a_1 = 0.100100033844724$, residual `1.153e-14`). Exact spherical-harmonic aberration-kernel unitarity $\sum_{\ell'=|m|}^{L_{\mathrm{trunc}}} |K^m_{\ell\ell'}(\beta)|^2 = 1$ at $\beta = 0.1$, $L_{\mathrm{trunc}} = 13$ holds across all six tested $(\ell,m)$ modes: deviations are `1.466e-36` ($0,0$), `3.592e-32` ($1,0$), `5.629e-28` ($2,0$), `1.925e-32` ($1,1$), `4.023e-28` ($2,1$), and `2.783e-24` ($3,1$).
 
@@ -74,12 +94,23 @@ with indicial roots $\{0,1\}$ at $u=0$ and $\{0,1\}$ (double root at $1$) at $u=
 
 For the pure-MD $f(u) = u^2$ profile evaluated at fixed $u_* = 0.976$, the neglected velocity term produces a **`+4.918%`** mismatch $2(1-u_*)/u_*$; solving at fixed $u_* = 0.976$ shifts the required power to $p = 1.944623$ (residual `1.922e-18`).
 
-In **flat $\Lambda\mathrm{CDM}$** ($\Omega_m = 0.3111$, $\Omega_\Lambda = 0.6889$, $z_* = 1090$, $g_0 = 0.785555$, $g_* = 1.000000$, $H_0 r_* = 3.148085$), decaying potential growth produces a negative late-time ISW dipole alongside the suppressed lensing integral:
+In **flat $\Lambda\mathrm{CDM}$** ($\Omega_m = 0.3111$, $\Omega_\Lambda = 0.6889$, $z_* = 1090$, $g_0 = 0.7855549045$, $g_* = 0.9999999997$, $H_0 r_* = 3.1480846109$), evaluating $G(a)$ and $H_0 r(a)$ via exact Gauss hypergeometric functions ${}_2F_1$ in 80-dps `python-flint` Arb/Acb (cross-checked against direct `flint.acb.integral`, `max_err = 0.0`) and splitting $[a_*, 1] = [a_*, 1-\delta] \cup [1-\delta, 1]$ resolves the fractional power $(r(a)/r_*)^{p-1} \propto (1-a)^{p-1}$ at the observer endpoint $a = 1$ rigorously: on $[a_*, 1-\delta]$, $s = r/r_*$ is strictly positive and holomorphic so `flint.acb.integral` returns rigorous ball enclosures across 12 geometric panels, while on $[1-\delta, 1]$ we prove $dg/da < 0$ via Arb interval arithmetic and bound both $\bar\phi_d$ and $\mathrm{ISW}_d$ tails analytically.
 
-- $\bar\phi_d = -0.326801$, $\mathrm{SW}_d = +0.333333$, $\mathrm{ISW}_d = -0.016998$, $v_d = +0.022990$.
-- Without $v_d$: $\Theta_d = 0.316335$, fractional mismatch $(\bar\phi_d + \Theta_d)/\Theta_d = \mathbf{-3.308\%}$ (`is_exact_mimic_at_p2 = false`).
-- With $v_d$: $\Theta_d = 0.339325$, fractional mismatch $= \mathbf{+3.691\%}$.
-- Exact mimicry at $z_* = 1090$ shifts the power law to $p = \mathbf{1.958942}$ (residual `9.797e-14`, quadrature convergence `6.461e-10`).
+At $p = 2$ ($\delta = 10^{-10}$, total certified integration error bound **`3.535e-24`**):
+
+- $\bar\phi_d = -0.32680060954574066466$, $\mathrm{SW}_d = +0.33333333322998630881$, $\mathrm{ISW}_d = -0.01699817904040335825$, $v_d = +0.02298952292201697874$.
+- Without $v_d$: $\Theta_d = 0.31633515418958295056$, fractional mismatch $(\bar\phi_d + \Theta_d)/\Theta_d = \mathbf{-3.3083440830\%}$ (`is_exact_mimic_at_p2 = false`).
+- With $v_d$: $\Theta_d = 0.33932467711159992930$, fractional mismatch $= \mathbf{+3.6908802721\%}$.
+
+For the fixed-distance exact mimicry exponent $p^*$ (with $v_d$ retained), un-split fixed-panel quadrature suffers from the fractional endpoint singularity (20-panel GL-4 in $\ln a$ gave `1.9589418785`, off by `+1.98e-6`; graded GL-8 in $\tau = ((1-a)/(1-a_*))^{1/4}$ gives `1.960549` at $n=16$ and `1.959527` at $n=32$). Our split-endpoint certified Intermediate-Value-Theorem (IVT) brackets converge cleanly across three endpoint cutoffs:
+
+| $\delta$ | Certified IVT Bracket $[p_{\mathrm{lo}}, p_{\mathrm{hi}}]$ | Width | $\bar\phi_d$ err bound | $\mathrm{ISW}_d$ err bound | Total residual ball rad |
+|---|---|---|---|---|---|
+| $10^{-6}$ | `[1.958939898357259114, 1.958939898357261114]` | `2.000e-15` | `1.516e-19` | `7.019e-20` | `2.218e-19` |
+| $10^{-8}$ | `[1.95893989835726003558, 1.95893989835726003578]` | `2.000e-19` | `4.148e-23` | `9.326e-24` | `5.081e-23` |
+| $10^{-10}$ | `[1.95893989835726003558, 1.95893989835726003578]` | `2.000e-19` | `3.945e-24` | `5.367e-25` | `4.481e-24` |
+
+Hence the exact continuous mimicry exponent at $z_* = 1090$ is **$p^* = 1.9589398983572600357 \pm 10^{-19}$** (with $\bar\phi_d(p^*) = -0.33800809118414731785$, $\mathrm{ISW}_d(p^*) = -0.01784278889390791101$, total integration error bound `4.481e-24`).
 
 ---
 
@@ -205,12 +236,30 @@ For a symmetric polar-cap mask of sky fraction $f_{\mathrm{sky}}$, eliminating t
 
 ---
 
-## 6. Slurm CPU Numerical Suite (Job `64031325`, `nid004182`, `0.4857 s`)
+## 6. Slurm CPU Numerical Suite (Rev-1 Jobs `64068307`, `64068799`; Baseline `64031325`)
 
-Source: `scripts/run_slurm_computations.py` $\to$ `data/slurm_results.json`.
+Source: `scripts/run_slurm_computations.py` $\to$ `data/slurm_results.json` (`2.1768 s` on `nid004101`).
 
 - **Module A (Continuous superhorizon isocurvature power-law scan):** For $P_S(k) = A_I \theta(k_{\max}-k)$ with $\Delta D_2^{\mathrm{iso}} \le 384\,\mu\mathrm{K}^2$ ($C_2^{\mathrm{iso}} \le 5.413\times 10^{-11}$), requiring $d_{\mathrm{int,rms}} = 1.5\times 10^{-3}$ (`4.09 mK`) **fails for every $A_I \le 1.0$** (`A_I = 0.01` requires `73,338 uK^2`; `A_I = 0.2` requires `3,667 uK^2`; `A_I = 1.0` requires `733.4 uK^2`). The maximum allowed rms dipole at $A_I = 1.0$ is `3.478 mK` (`1.276e-3`).
-- **Module B (Statistical-isotropy $\Lambda\mathrm{CDM}$ intrinsic dipole floor):** Exact superhorizon cancellation ratio at $k = 10^{-6}\,\mathrm{Mpc}^{-1}$ is `2.003e-5`. Sanity checks give $D_2^{\mathrm{SW+ISW}} = 962.6\,\mu\mathrm{K}^2$ (vs. Planck `1016 uK^2`) and subhorizon observer kinematic rms `v_obs = 410.8 km/s` (vs. `369.8 km/s`), cleanly separated from the intrinsic dipole rms: `28.59 uK` (superhorizon $k \le H_0$), `35.39 uK` (ISW-only), `45.70 uK` (LSS SW+ISW), and **`53.91 uK` combined effective** ($\sigma_{1d} = 31.12\,\mu\mathrm{K}$). Under standard $\Lambda\mathrm{CDM}$ statistical isotropy, a `1.5 mK` intrinsic dipole is a **`48.20 sigma`** fluctuation (`3.36 mK`: `108.02 sigma`; `3.88 mK`: `124.78 sigma`).
+- **Module B (Statistical-isotropy $\Lambda\mathrm{CDM}$ intrinsic dipole in an explicitly subtracted observer frame):** We work in Newtonian gauge using the zero-baryon shape-corrected Eisenstein–Hu/BBKS transfer function $T(k)$ (noting explicitly that acoustic oscillations and Silk damping for $k \gtrsim 0.01\,\mathrm{Mpc}^{-1}$ are omitted) on a `6075`-point oscillation-resolving $k$-grid ($800$ log points on $[10^{-6}, 10^{-3}]\,\mathrm{Mpc}^{-1}$ plus $\ge 24$ points per $2\pi/r_{\mathrm{dec}}$ cycle up to $0.1\,\mathrm{Mpc}^{-1}$; half-resolution convergence `1.457e-4`) and `4000`-point $a$-grid. Subtracting the observer's local peculiar velocity modes $\mathbf{v}_0(\mathbf{k})$ weighted by $W_{\mathrm{sub}}(k)$ while **retaining the emitter velocity $F_1^{v_{\mathrm{dec}}}(k)$ at all $k$** and **combining all retained amplitudes linearly before squaring** (zero overlap; exact split partition check `rel_err = 1.304e-16`):
+
+  $$F_1^{\mathrm{int}}(k) = F_1^{\mathrm{SW}}(k) + F_1^{\mathrm{ISW}}(k) + F_1^{v_{\mathrm{dec}}}(k) + \bigl[1 - W_{\mathrm{sub}}(k)\bigr] F_1^{v_0}(k).$$
+
+  Exact superhorizon cancellation ratio at $k = 10^{-6}\,\mathrm{Mpc}^{-1}$ is `2.057e-5`. Sanity checks give $D_2^{\mathrm{SW+ISW+v_{dec}}} = 988.34\,\mu\mathrm{K}^2$ ($962.53\,\mu\mathrm{K}^2$ without $v_{\mathrm{dec}}$, vs. Planck `1016 uK^2`) and unsubtracted total dipole rms `3742.1 uK` (`411.6 km/s`; subhorizon $v_0(k > H_0)$ alone `410.8 km/s`). Exact 3D isotropic Gaussian ($\chi^2_3$) tail probabilities $P(|\mathbf{d}| \ge z\sigma_{1d}) = \operatorname{erfc}(z/\sqrt{2}) + \sqrt{2/\pi}\,z\,e^{-z^2/2}$ across sharp cutoffs $W_{\mathrm{sub}} = \Theta(k - k_{\mathrm{cut}})$ ($k_{\max} = 0.05\,\mathrm{Mpc}^{-1}$) are:
+
+  | Cutoff $k_{\mathrm{cut}}/H_0$ | $d_{\mathrm{int,rms}}$ [$\mu$K] | $\sigma_{1d}$ [$\mu$K] | $z$ (`1.5 mK`) | $\log_{10} P_{3D}$ (`1.5 mK`) | $z$ (`3.36 mK`) | $\log_{10} P_{3D}$ (`3.36 mK`) | $z$ (`3.88 mK`) | $\log_{10} P_{3D}$ (`3.88 mK`) |
+  |---|---|---|---|---|---|---|---|---|
+  | `0` (all $v_0$ sub.) | 46.19 | 26.67 | 56.25 | -685.32 | 126.07 | -3449.20 | 145.62 | -4602.84 |
+  | `0.25` | 44.43 | 25.65 | 58.48 | -741.01 | 131.08 | -3729.08 | 151.41 | -4976.28 |
+  | `0.5` | 40.72 | 23.51 | 63.81 | -882.37 | 143.02 | -4439.38 | 165.20 | -5924.05 |
+  | **`1.0` (fiducial)** | **45.92** | **26.51** | **56.58** | **-693.48** | **126.82** | **-3490.20** | **146.49** | **-4657.55** |
+  | `2.0` | 113.35 | 65.44 | 22.92 | -112.83 | 51.38 | -571.55 | 59.35 | -763.09 |
+  | `5.0` | 270.69 | 156.28 | 9.60 | -19.12 | 21.51 | -99.26 | 24.85 | -132.80 |
+  | `10.0` | 501.41 | 289.49 | 5.18 | -5.20 | 11.61 | -28.32 | 13.42 | -38.05 |
+  | `20.0` | 911.58 | 526.30 | 2.85 | -1.36 | 6.39 | -8.14 | 7.38 | -11.05 |
+
+  Smooth spherical top-hat subtraction $W_{\mathrm{ret}}(k; R) = 3 j_1(kR)/(kR)$ yields `465.28 uK` ($R=1\,\mathrm{Gpc}$, `5.58 sigma` at `1.5 mK`), `255.81 uK` ($2\,\mathrm{Gpc}$, `10.16 sigma`), `123.91 uK` ($H_0^{-1} = 4.43\,\mathrm{Gpc}$, `20.97 sigma`), `65.78 uK` ($8\,\mathrm{Gpc}$, `39.50 sigma`), and `34.63 uK` ($r_{\mathrm{dec}} = 13.95\,\mathrm{Gpc}$, `75.02 sigma`). High-$k$ convergence at fiducial $k_{\mathrm{cut}} = H_0$ stabilizes to `0.001 uK`: `45.744 -> 45.887 -> 45.914 -> 45.919 -> 45.920 uK` for $k_{\max} = 0.005, 0.01, 0.02, 0.05, 0.1\,\mathrm{Mpc}^{-1}$ (Silk-damped diagnostic at $k_D = 0.14\,\mathrm{Mpc}^{-1}$: `45.800 uK`). Non-additive single-component diagnostics at $k_{\max}=0.05\,\mathrm{Mpc}^{-1}$: SW `41.36 uK`, ISW `35.39 uK`, $v_{\mathrm{dec}}$ `3.87 uK`, superhorizon $k\le H_0$ total `28.60 uK`, subhorizon $k>H_0$ (`SW+ISW+v_dec`) `35.92 uK`.
+
 - **Module C (Correlated $2\times 2$ $(\beta^A, \beta^D)$ Fisher forecasts):** *Explicit surrogate caveat:* uses a calibrated **analytic Silk-damped acoustic TT+EE surrogate** ($\ell_A = 301$, $\ell_D = 1380$), **excluding TE/ET cross-spectra** (validated against PRD Eq. (A5) at $\ell = 1000$: `0.027372` vs. `0.027379`, `0.025%`).
 
 | Survey | $f_{\mathrm{sky}}$ | $\sigma_A^{\mathrm{marg}}$ [km/s] | $\sigma_D^{\mathrm{marg}}$ [km/s] | $\rho_{AD}$ | Marg. Inflation | $\sigma(d_{\mathrm{int}})$ w/ $L_d$ [mK] | Expected Null 95% [mK] |
@@ -257,7 +306,8 @@ Strictly partitioned into `checked_by_calculation` (every boolean computed dynam
 
 ## 8. Limitations and Open Questions
 
-1. **Observational resolution remains open:** Neither our analytic bounds nor existing Planck/LSS analyses establish whether $d_{\mathrm{int}}$ is nonzero or consistent with the `53.91 uK` $\Lambda\mathrm{CDM}$ expectation; external delensing, full multi-frequency DD foreground separation (e.g., LiteBIRD/PIXIE-class spectra), and systematics-hardened LSS/Euclid/Roman/LSST tomography are required.
-2. **Module C surrogate model:** The $2\times 2$ Fisher forecast uses a calibrated analytic Silk-damped TT+EE spectrum excluding TE/ET cross-spectra; exact Boltzmann spectra with realistic beams/foreground residuals will shift absolute $\sigma_A, \sigma_D$ modestly without changing the qualitative $L_d/\sqrt{3}$ floor.
-3. **Isotropic Gaussian approximation in Theorem 4A:** Our `2.95/3.03 mK` comparison reproduces an idealized isotropic 3D Gaussian; full non-Gaussian directional covariances and residual systematics explain why Ferreira & Quartin (2021) quote `<3.6/<3.7 mK`.
-4. **Pure-MD no-go scope in Theorem 1C:** The $\phi_d(r) \equiv 0$ uniqueness theorem applies to radius-independent adiabatic/isocurvature potentials analytic at $r = 0$ in pure MD with $v_g^d$ retained; time-varying or non-analytic dipolar modes remain unrestricted by this theorem alone.
+1. **Observational resolution remains open:** Neither our analytic bounds nor existing Planck/LSS analyses establish whether $d_{\mathrm{int}}$ is nonzero or consistent with the `45.92 uK` ($k_{\mathrm{cut}}=H_0$) $\Lambda\mathrm{CDM}$ expectation; external delensing, full multi-frequency DD foreground separation (e.g., LiteBIRD/PIXIE-class spectra), and systematics-hardened LSS/Euclid/Roman/LSST tomography are required.
+2. **Module B smooth transfer caveat:** Module B uses the zero-baryon shape-corrected Eisenstein–Hu/BBKS transfer function $T(k)$ without acoustic oscillations (Silk damping tested diagnostically via $k_D = 0.14\,\mathrm{Mpc}^{-1}$, shifting fiducial rms only `-0.26%` from `45.92` to `45.80 uK`).
+3. **Module C surrogate model:** The $2\times 2$ Fisher forecast uses a calibrated analytic Silk-damped TT+EE spectrum excluding TE/ET cross-spectra; exact Boltzmann spectra with realistic beams/foreground residuals will shift absolute $\sigma_A, \sigma_D$ modestly without changing the qualitative $L_d/\sqrt{3}$ floor.
+4. **Isotropic Gaussian approximation in Theorem 4A:** Our `2.95/3.03 mK` comparison reproduces an idealized isotropic 3D Gaussian; full non-Gaussian directional covariances and residual systematics explain why Ferreira & Quartin (2021) quote `<3.6/<3.7 mK`.
+5. **Pure-MD no-go scope in Theorem 1C:** The $\phi_d(r) \equiv 0$ uniqueness theorem applies to radius-independent adiabatic/isocurvature potentials analytic at $r = 0$ in pure MD with $v_g^d$ retained; time-varying or non-analytic dipolar modes remain unrestricted by this theorem alone.
