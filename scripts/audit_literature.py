@@ -80,24 +80,49 @@ def run_audit() -> Dict[str, object]:
         "passes_reproduction": bool(abs(d2_right - ARB("384")) < ARB("1e-3")),
     })
 
-    # F5: arXiv:2207.01569 (-0.18) vs arXiv:2507.20462v1 (-0.27) vs exact RD+MD+Lambda ODE (-0.2744)
+    # F5: arXiv:2207.01569 (-0.18, -0.24, -0.24; f_c=1) vs arXiv:2507.20462v1 (-0.27, -0.33, -0.33; with baryons)
+    # Rev-2: Withdraw prior f_c=0.8426 / omitted-ISW explanation; verify exact missing +4 cH v_rel gauge
+    # shift in arXiv:2207.01569 Appendix D (\label{eq:vrxi}) under their own f_c=1 RD+MD assumptions!
+    t3b = t3["part_b_isocurvature_transfer"]
     d1_lcdm_sc = abs(sr["module_a_superhorizon_isocurvature"]["lcdm_Sc_1"]["D1_coeff"])
     d2_lcdm_sc = abs(sr["module_a_superhorizon_isocurvature"]["lcdm_Sc_1"]["D2_coeff"])
-    psi_dec_sc = abs(sr["module_a_superhorizon_isocurvature"]["lcdm_Sc_1"]["psi_dec"])
-    dom_incomplete_est = (ARB(5) / 3) * ARB(psi_dec_sc)
     rel_chen_d1 = abs(ARB(d1_lcdm_sc) - ARB("0.27")) / ARB("0.27")
-    rel_dom_est = abs(dom_incomplete_est - ARB("0.18")) / ARB("0.18")
+    dom_53_fc1 = ARB(t3b["dom22_53_abs_psi_dec_fc1"])
+    d1_d22_vrxi = ARB(t3b["dom22_D1_with_printed_vrxi"])
+    d2_d22_vrxi = ARB(t3b["dom22_D2_with_printed_vrxi"])
+    d3_d22_vrxi = ARB(t3b["dom22_D3_with_printed_vrxi"])
+    rel_d22_d1 = abs(abs(d1_d22_vrxi) - ARB("0.18")) / ARB("0.18")
+    rel_d22_d2 = abs(abs(d2_d22_vrxi) - ARB("0.24")) / ARB("0.24")
+    rel_d22_d3 = abs(abs(d3_d22_vrxi) - ARB("0.24")) / ARB("0.24")
     checks.append({
         "id": "F5",
         "source": "arXiv:2207.01569 vs arXiv:2507.20462v1",
         "category": "checked_by_calculation",
-        "discrepancy_detected": bool(abs(ARB(d1_lcdm_sc) - ARB("0.18")) / ARB("0.18") > ARB("0.30")),
-        "computed_metric": (
-            f"exact_LCDM_Sc_D1={d1_lcdm_sc:.5f} (Chen+25 -0.27, rel={rel_chen_d1.str(4, radius=False)}), "
-            f"D2={d2_lcdm_sc:.5f} (Chen+25 -0.33), "
-            f"5/3*|psi_dec|={dom_incomplete_est.str(6, radius=False)} (Dom+22 -0.18, rel={rel_dom_est.str(4, radius=False)})"
+        "discrepancy_detected": bool(
+            t3b["dom22_gauge_id_residual"] == 0
+            and t3b["dom22_drc_true_lim_inf"] == "-4"
+            and t3b["dom22_drc_printed_lim_inf"] == "-4/3"
+            and abs(dom_53_fc1 - ARB("0.18")) / ARB("0.18") > ARB("0.15")
         ),
-        "passes_reproduction": bool(rel_chen_d1 < ARB("0.03") and rel_dom_est < ARB("0.03")),
+        "computed_metric": (
+            f"exact_LCDM_Sc_D1=-{d1_lcdm_sc:.5f} (Chen+25 -0.27, rel={rel_chen_d1.str(4, radius=False)}), "
+            f"D2=-{d2_lcdm_sc:.5f} (Chen+25 -0.33); "
+            f"Dom22_fc1_5/3*|psi_dec|={dom_53_fc1.str(5, radius=False)} (not 0.18); "
+            f"Dom22_exact_fc1=({ARB(t3b['dom22_D1_exact_fc1']).str(5, radius=False)}, "
+            f"{ARB(t3b['dom22_D2_exact_fc1']).str(5, radius=False)}, "
+            f"{ARB(t3b['dom22_D3_exact_fc1']).str(5, radius=False)}); "
+            f"with_printed_eq_vrxi(+{ARB(t3b['dom22_cH_dec_vrel_shift']).str(5, radius=False)})="
+            f"({d1_d22_vrxi.str(5, radius=False)}, {d2_d22_vrxi.str(5, radius=False)}, {d3_d22_vrxi.str(5, radius=False)}) "
+            f"vs (-0.18, -0.24, -0.24) [rel={rel_d22_d1.str(3, radius=False)}, {rel_d22_d2.str(3, radius=False)}, {rel_d22_d3.str(3, radius=False)}]"
+        ),
+        "passes_reproduction": bool(
+            rel_chen_d1 < ARB("0.03")
+            and rel_d22_d1 < ARB("0.03")
+            and rel_d22_d2 < ARB("0.02")
+            and rel_d22_d3 < ARB("0.04")
+            and t3b["dom22_gauge_id_residual"] == 0
+            and t3b["dom22_dmc_fix_residual"] == 0
+        ),
     })
 
     # F6: arXiv:2608.30914v1 Table III 3D vector check

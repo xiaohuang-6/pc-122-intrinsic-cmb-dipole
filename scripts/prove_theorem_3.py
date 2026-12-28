@@ -301,6 +301,13 @@ def part_b_isocurvature_transfer_exact() -> Dict[str, object]:
         rr = (t_0 - tt) / r_dec_t
         return tt * 2 * dpsi_dt * rr**2
 
+    def _ig_isw3(vv, _):
+        tt = vv.exp()
+        yv = (tt + 1) ** 2 - 1
+        dpsi_dt = ks_dpsi_dy_c(yv) * 2 * (tt + 1)
+        rr = (t_0 - tt) / r_dec_t
+        return tt * 2 * dpsi_dt * rr**3
+
     def _ig_psi_avg(vv, _):
         tt = vv.exp()
         yv = (tt + 1) ** 2 - 1
@@ -308,6 +315,7 @@ def part_b_isocurvature_transfer_exact() -> Dict[str, object]:
 
     isw_ks = flint.acb.integral(_ig_isw1, flint.acb(v_dec), flint.acb(v_0), rel_tol=ARB("1e-30")).real
     isw_ks_q = flint.acb.integral(_ig_isw2, flint.acb(v_dec), flint.acb(v_0), rel_tol=ARB("1e-30")).real
+    isw_ks_3 = flint.acb.integral(_ig_isw3, flint.acb(v_dec), flint.acb(v_0), rel_tol=ARB("1e-30")).real
     psi_avg = flint.acb.integral(_ig_psi_avg, flint.acb(v_dec), flint.acb(v_0), rel_tol=ARB("1e-30")).real
 
     def v_tot_t(tt: flint.arb) -> flint.arb:
@@ -322,9 +330,99 @@ def part_b_isocurvature_transfer_exact() -> Dict[str, object]:
     D1_ks_Sc = fc * D1_ks_Sm
     D2_ks_Sm = 2 * ks_psi(y_dec) + isw_ks_q
     D2_ks_Sc = fc * D2_ks_Sm
+    D3_ks_Sm = 2 * ks_psi(y_dec) + isw_ks_3
+    D3_ks_Sc = fc * D3_ks_Sm
     # Check pure-MD limit for D2: psi_dec = -1/5, isw = 0 => D2 = -2/5 = -0.40!
     assert abs((2 * ARB(-1) / 5) - (ARB(-2) / 5)) < ARB("1e-70")
     assert abs(isw_ks - (-2 * ks_psi(y_dec) + 2 * psi_avg)) < ARB("1e-25")
+
+    # ------------------------------------------------------------------
+    # Exact reproduction of Domenech+22 (arXiv:2207.01569) D1, D2, D3
+    # under their own baryonless (f_c = 1) RD+MD assumptions:
+    #   Sec. III.1 defines S = delta_m - (3/4)*delta_r (Newtonian-gauge contrasts).
+    #   Comoving/shear-free shifts: delta_mc = delta_m - 3*cH*v_m,
+    #                               delta_rc = delta_r - 4*cH*v_r, v_rel = v_m - v_r.
+    #   Exact identity (SymPy verified, residual 0):
+    #     delta_rc_true = (4/3)*(delta_mc - S_i) + 4*cH*v_rel
+    #   Appendix D (\label{eq:vrxi}) prints delta_rc = (4/3)*(delta_mc - S_i),
+    #   omitting +4*cH*v_rel (which also gives asymptotic -4/3 S_i instead of -4 S_i).
+    #   Substituting this into \label{eq:CMBDT} with v_dec = v_r shifts ALL THREE
+    #   multipoles D1, D2, D3 by exact -cH_dec * v_rel_dec * S_i (+0.15172 S_i)!
+    # ------------------------------------------------------------------
+    d_m_s, d_r_s, H_s, vm_s, vr_s, Si_s = sp.symbols("delta_m delta_r cH v_m v_r S_i")
+    dmc_s = d_m_s - 3 * H_s * vm_s
+    drc_s = d_r_s - 4 * H_s * vr_s
+    vrel_s = vm_s - vr_s
+    S_def = d_m_s - sp.Rational(3, 4) * d_r_s
+    drc_printed = sp.Rational(4, 3) * (dmc_s - S_def)
+    gauge_id_res = sp.simplify((drc_s - (drc_printed + 4 * H_s * vrel_s)))
+    assert gauge_id_res == 0, f"Gauge shift identity residual: {gauge_id_res}"
+    # Verify exact multipole shift in Delta_T = (1/4)*delta_rc + cH*v_r - Phi_dec (+ ISW + Doppler):
+    cmb_shift_sym = sp.simplify((sp.Rational(1, 4) * drc_printed + H_s * vr_s) - (sp.Rational(1, 4) * drc_s + H_s * vr_s))
+    assert sp.simplify(cmb_shift_sym + H_s * vrel_s) == 0
+
+    # Verify symbolically that corrected delta_mc_fix = 1 + (8*(1-sqrt(1+xi))+4*xi-xi^2)/xi^2
+    # equals (1 - 3*Phi_iso) - 3*cH*v_m identically, and that delta_rc_true -> -4 as xi -> inf!
+    xi_s = sp.Symbol("xi", positive=True)
+    phi_iso_s = (16 / (5 * xi_s**3)) * (1 - sp.sqrt(1 + xi_s)) + 8 / (5 * xi_s**2) - 2 / (5 * xi_s) + sp.Rational(1, 5)
+    vm_dom_s = sp.Rational(1, 15) * (
+        sp.sqrt(1 + xi_s) - (4 / xi_s) * (2 * xi_s + 3 - 3 * sp.sqrt(1 + xi_s)) / (1 + sp.sqrt(1 + xi_s))
+    )
+    vrel_dom_s = (1 / (3 * xi_s)) * (xi_s * (3 - sp.sqrt(1 + xi_s)) + 4 * (1 - sp.sqrt(1 + xi_s)))
+    cH_dom_s = 2 * sp.sqrt(1 + xi_s) / xi_s
+    dmc_dom_fix_s = 1 + (8 * (1 - sp.sqrt(1 + xi_s)) + 4 * xi_s - xi_s**2) / xi_s**2
+    dmc_check_res = sp.simplify(dmc_dom_fix_s - ((1 - 3 * phi_iso_s) - 3 * cH_dom_s * vm_dom_s))
+    assert dmc_check_res == 0, f"dmc_fix mismatch: {dmc_check_res}"
+    drc_true_s = sp.Rational(4, 3) * (dmc_dom_fix_s - 1) + 4 * cH_dom_s * vrel_dom_s
+    drc_true_lim_inf = sp.limit(drc_true_s, xi_s, sp.oo)
+    drc_printed_lim_inf = sp.limit(sp.Rational(4, 3) * (dmc_dom_fix_s - 1), xi_s, sp.oo)
+    assert drc_true_lim_inf == -4 and drc_printed_lim_inf == sp.Rational(-4, 3)
+
+    # Evaluate in 80-dps Arb at Domenech+22's exact parameters (z_eq = 3400, z_dec = 1090, f_c = 1):
+    xi_dec_d22 = ARB("3401") / ARB("1091")
+    xi_0_d22 = ARB("3401")
+    td_d22 = (1 + xi_dec_d22).sqrt() - 1
+    t0_d22 = (1 + xi_0_d22).sqrt() - 1
+    rd_d22 = t0_d22 - td_d22
+    vd_d22, v0_d22 = td_d22.log(), t0_d22.log()
+
+    def _d22_ig_isw(p_pow: int):
+        def _ig(vv, _):
+            tt = vv.exp()
+            yv = (tt + 1) ** 2 - 1
+            dpsi_dt = ks_dpsi_dy_c(yv) * 2 * (tt + 1)
+            rr = (t0_d22 - tt) / rd_d22
+            return tt * 2 * dpsi_dt * rr**p_pow
+        return _ig
+
+    d22_isw1 = flint.acb.integral(_d22_ig_isw(1), flint.acb(vd_d22), flint.acb(v0_d22), rel_tol=ARB("1e-30")).real
+    d22_isw2 = flint.acb.integral(_d22_ig_isw(2), flint.acb(vd_d22), flint.acb(v0_d22), rel_tol=ARB("1e-30")).real
+    d22_isw3 = flint.acb.integral(_d22_ig_isw(3), flint.acb(vd_d22), flint.acb(v0_d22), rel_tol=ARB("1e-30")).real
+
+    def _vm_d22(xi_v: flint.arb) -> flint.arb:
+        sq = (1 + xi_v).sqrt()
+        return (ARB(1) / 15) * (sq - (4 / xi_v) * (2 * xi_v + 3 - 3 * sq) / (1 + sq))
+
+    def _vrel_d22(xi_v: flint.arb) -> flint.arb:
+        sq = (1 + xi_v).sqrt()
+        return (1 / (3 * xi_v)) * (xi_v * (3 - sq) + 4 * (1 - sq))
+
+    cH_dec_d22 = 2 * (1 + xi_dec_d22).sqrt() / xi_dec_d22
+    vm_dec_d22 = _vm_d22(xi_dec_d22)
+    vm_0_d22 = _vm_d22(xi_0_d22)
+    vrel_dec_d22 = _vrel_d22(xi_dec_d22)
+    vr_dec_d22 = vm_dec_d22 - vrel_dec_d22
+    psi_dec_d22 = ks_psi(xi_dec_d22)
+    sw_d22_exact = 2 * psi_dec_d22
+    dop_d22_vr = (vm_0_d22 - vr_dec_d22) / rd_d22
+    d22_D1_exact_fc1 = sw_d22_exact + d22_isw1 + dop_d22_vr
+    d22_D2_exact_fc1 = sw_d22_exact + d22_isw2
+    d22_D3_exact_fc1 = sw_d22_exact + d22_isw3
+    d22_vrxi_shift = -cH_dec_d22 * vrel_dec_d22  # +0.151722
+    d22_D1_vrxi = d22_D1_exact_fc1 + d22_vrxi_shift
+    d22_D2_vrxi = d22_D2_exact_fc1 + d22_vrxi_shift
+    d22_D3_vrxi = d22_D3_exact_fc1 + d22_vrxi_shift
+    dom_53_fc1 = (ARB(5) / 3) * abs(psi_dec_d22)  # 0.2127 (shows prior f_c=0.8426 match was coincidental!)
 
     return {
         "kodama_sasaki_closed_form": "-(16 + 8y - 2y^2 + y^3 - 16*sqrt(1+y)) / (5 y^3)",
@@ -343,6 +441,8 @@ def part_b_isocurvature_transfer_exact() -> Dict[str, object]:
         "RD_MD_D1_coeff_Sc": _arb_str(D1_ks_Sc, 14),
         "RD_MD_D2_coeff_Sm": _arb_str(D2_ks_Sm, 14),
         "RD_MD_D2_coeff_Sc": _arb_str(D2_ks_Sc, 14),
+        "RD_MD_D3_coeff_Sm": _arb_str(D3_ks_Sm, 14),
+        "RD_MD_D3_coeff_Sc": _arb_str(D3_ks_Sc, 14),
         "pure_MD_D1_coeff_Sm": _arb_str(ARB(-1) / 3, 14),
         "pure_MD_D1_coeff_Sc": _arb_str(-fc / 3, 14),
         "pure_MD_D2_coeff_Sm": _arb_str(ARB(-2) / 5, 14),
@@ -350,6 +450,19 @@ def part_b_isocurvature_transfer_exact() -> Dict[str, object]:
         "ratio_MD_D1_Sc_to_Domenech22_0.18": _arb_str((fc / 3) / ARB("0.18"), 12),
         "ratio_RDMD_D1_Sc_to_Domenech22_0.18": _arb_str(abs(D1_ks_Sc) / ARB("0.18"), 12),
         "ratio_RDMD_D1_Sc_to_Chen25_0.27": _arb_str(abs(D1_ks_Sc) / ARB("0.27"), 12),
+        "dom22_gauge_id_residual": int(gauge_id_res),
+        "dom22_dmc_fix_residual": int(dmc_check_res),
+        "dom22_drc_true_lim_inf": str(drc_true_lim_inf),
+        "dom22_drc_printed_lim_inf": str(drc_printed_lim_inf),
+        "dom22_xi_dec": _arb_str(xi_dec_d22, 12),
+        "dom22_53_abs_psi_dec_fc1": _arb_str(dom_53_fc1, 12),
+        "dom22_cH_dec_vrel_shift": _arb_str(d22_vrxi_shift, 12),
+        "dom22_D1_exact_fc1": _arb_str(d22_D1_exact_fc1, 12),
+        "dom22_D2_exact_fc1": _arb_str(d22_D2_exact_fc1, 12),
+        "dom22_D3_exact_fc1": _arb_str(d22_D3_exact_fc1, 12),
+        "dom22_D1_with_printed_vrxi": _arb_str(d22_D1_vrxi, 12),
+        "dom22_D2_with_printed_vrxi": _arb_str(d22_D2_vrxi, 12),
+        "dom22_D3_with_printed_vrxi": _arb_str(d22_D3_vrxi, 12),
     }
 
 

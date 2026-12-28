@@ -39,7 +39,7 @@
     },
     {
       "category": "checked_by_calculation",
-      "computed_metric": "exact_LCDM_Sc_D1=0.27445 (Chen+25 -0.27, rel=0.01647), D2=0.32419 (Chen+25 -0.33), 5/3*|psi_dec|=0.179205 (Dom+22 -0.18, rel=0.004419)",
+      "computed_metric": "exact_LCDM_Sc_D1=-0.27445 (Chen+25 -0.27, rel=0.01647), D2=-0.32419 (Chen+25 -0.33); Dom22_fc1_5/3*|psi_dec|=0.21270 (not 0.18); Dom22_exact_fc1=(-0.32798, -0.38918, -0.38493); with_printed_eq_vrxi(+0.15172)=(-0.17626, -0.23746, -0.23321) vs (-0.18, -0.24, -0.24) [rel=0.0208, 0.0106, 0.0283]",
       "discrepancy_detected": true,
       "id": "F5",
       "passes_reproduction": true,

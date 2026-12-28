@@ -88,9 +88,9 @@
     {
       "id": "F5",
       "source": "arXiv:2207.01569 vs arXiv:2507.20462v1",
-      "pdf_location": "arXiv:2207.01569 Sec. 3.2; arXiv:2507.20462v1 p. 6, Eqs. (3.7)-(3.9)",
-      "quoted_formula": "Domenech+22: D_1 = -0.18 (q r_dec) S_{i,1}, D_2 = -0.24 (q r_dec)^2 S_{i,2}; Chen+25: D_1 = -0.27 (k r_dec) S_dec, D_2 = -0.33 (k r_dec)^2 S_dec",
-      "issue_summary": "Exact RD+MD+baryon+Lambda superhorizon CDM-isocurvature ODE (S_c=1, including post-decoupling RD->MD ISW growth from |psi_dec|=0.1075 to |psi_0|=0.1323) gives D_1 = -0.2744, D_2 = -0.3242, D_3 = -0.3222, agreeing with Chen+25 CLASS Eqs. (3.7)-(3.9) to 1.6-2.4%! Domenech+22's smaller -0.18 matches -(5/3)*Phi_KS(y_dec)*Omega_c/Omega_m = -0.1792, reflecting incomplete decoupling transfer without the full post-decoupling RD->MD ISW integral."
+      "pdf_location": "arXiv:2207.01569 Sec. III.1, Sec. III.3 & Appendix D (LaTeX labels eq:solutionslatetime, eq:CMBDT, eq:vrxi); arXiv:2507.20462v1 p. 6, Eqs. (3.7)-(3.9)",
+      "quoted_formula": "Domenech+22 (f_c=1): D_1 = -0.18 (q r_dec) S_{i,1}, D_2 = -0.24 (q r_dec)^2 S_{i,2}, D_3 = -0.24 (q r_dec)^3 S_{i,3}; Chen+25 (with baryons): D_1 = -0.27 (k r_dec) S_dec, D_2 = -0.33 (k r_dec)^2 S_dec, D_3 = -0.33 (k r_dec)^3 S_dec",
+      "issue_summary": "Withdrawing prior Rev-1/v1 omitted-ISW/f_c=0.8426 explanation (Domenech+22 Sec. III.1 neglects baryons so f_c=1, giving -(5/3)|Psi_dec| = -0.2127 rather than -0.1792, and Sec. III.3 eq:CMBDT includes the line-of-sight ISW integral). Exact baryonless RD+MD (f_c=1, z_eq=3400, z_dec=1090) yields (D_1, D_2, D_3) = (-0.3280, -0.3892, -0.3849), and multiplying by f_c=0.8426 (or solving full LCDM S_c=1 ODE: -0.27445, -0.32419, -0.32222) matches Chen+25 CLASS to 1.6-2.4%. Under Domenech+22's own f_c=1 equations, Appendix D (eq:vrxi) prints delta_rc = (4/3)(delta_mc - S_i) (missing the gauge-shift term +4 cH v_rel, where v_rel = v_m - v_r, also giving asymptotic -4/3 S_i instead of -4 S_i in Sec. III.1 eq:solutionslatetime); substituting this printed relation with v_dec = v_r into eq:CMBDT shifts all three multipoles by -cH_dec v_{rel,dec} = +0.15172 S_i, reproducing (-0.1763, -0.2375, -0.2332) vs. published (-0.18, -0.24, -0.24) (residual 0.0037, 0.0025, 0.0068)."
     },
     {
       "id": "F6",

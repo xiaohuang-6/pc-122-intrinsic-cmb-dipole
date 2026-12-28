@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Deterministic verification, C++17 cross-check, manifest SHA-256 audit,
-leak/pyc/trace hygiene check, and 25-test adversarial tamper suite for PC-122.
+leak/pyc/trace hygiene check, and 27-test adversarial tamper suite for PC-122.
 
 Refuses `python3 -O` and `PYTHONOPTIMIZE=1` (`__debug__` must be True).
 """
@@ -145,11 +145,19 @@ def _check_physics_invariants(repo_root: pathlib.Path, cpp_bin: str | None) -> D
     assert t2["part_d_boundary_and_eddington"]["boundary_theorem_symbolic_verified"] is True
     assert abs(float(t2["part_d_boundary_and_eddington"]["gaussian_shell_rows"][0]["boundary_term_over_beta"])) < 0.02
 
-    # T3 checks
+    # T3 checks (incl. Rev-2 exact Domenech+22 f_c=1 gauge-shift reproduction)
+    t3b = t3["part_b_isocurvature_transfer"]
     assert t3["part_a_adiabatic_cancellation"]["universal_SW_plus_ISW_plus_Doppler_residual"] == 0
     assert t3["part_a_adiabatic_cancellation"]["anisotropic_stress_cancellation_verified"] is True
-    assert t3["part_b_isocurvature_transfer"]["ks_ode_residual"] == 0
-    assert t3["part_b_isocurvature_transfer"]["ks_lim_yinf"] == "-1/5"
+    assert t3b["ks_ode_residual"] == 0
+    assert t3b["ks_lim_yinf"] == "-1/5"
+    assert t3b["dom22_gauge_id_residual"] == 0
+    assert t3b["dom22_dmc_fix_residual"] == 0
+    assert t3b["dom22_drc_true_lim_inf"] == "-4"
+    assert t3b["dom22_drc_printed_lim_inf"] == "-4/3"
+    assert abs(float(t3b["dom22_D1_with_printed_vrxi"]) - (-0.18)) < 0.006
+    assert abs(float(t3b["dom22_D2_with_printed_vrxi"]) - (-0.24)) < 0.005
+    assert abs(float(t3b["dom22_D3_with_printed_vrxi"]) - (-0.24)) < 0.010
     assert t3["part_c_bounds_and_bianchi"]["bianchiV_martin25_eq21_is_exact"] is False
     assert t3["part_c_bounds_and_bianchi"]["bianchiV_exact_sol_res"] == 0
     assert float(t3["part_c_bounds_and_bianchi"]["bianchiV_beta_bound_Saadeh16"]) < 1e-12
@@ -218,7 +226,7 @@ def _check_physics_invariants(repo_root: pathlib.Path, cpp_bin: str | None) -> D
 
 
 def _run_tamper_suite(repo_root: pathlib.Path, cpp_bin: str | None) -> int:
-    """25 real adversarial math/code + manifest tamper tests executed in isolated temp copies."""
+    """27 real adversarial math/code + manifest tamper tests executed in isolated temp copies."""
     tests: List[Tuple[str, Callable[[pathlib.Path], None]]] = []
 
     def _mutate_json(path: pathlib.Path, fn: Callable[[dict], None]) -> None:
@@ -252,7 +260,7 @@ def _run_tamper_suite(repo_root: pathlib.Path, cpp_bin: str | None) -> int:
     tests.append(("t3_break_ks_limit", lambda r: _mutate_json(r / "data/theorem_3_results.json", lambda d: d["part_b_isocurvature_transfer"].__setitem__("ks_lim_yinf", "-1/3"))))
     tests.append(("t3_fake_bianchi_exact", lambda r: _mutate_json(r / "data/theorem_3_results.json", lambda d: d["part_c_bounds_and_bianchi"].__setitem__("bianchiV_martin25_eq21_is_exact", True))))
 
-    # 19-25: Theorem 4, Slurm, Audit & Rev-1 regression tamper tests
+    # 19-27: Theorem 4, Slurm, Audit & Rev-1/Rev-2 regression tamper tests
     tests.append(("t4_break_smica_bound", lambda r: _mutate_json(r / "data/theorem_4_results.json", lambda d: d["part_a_bayesian_and_priors"]["smica_analysis"].__setitem__("q95_flat_cartesian_mK", "9.9"))))
     tests.append(("t4_break_qso_sep", lambda r: _mutate_json(r / "data/theorem_4_results.json", lambda d: d["part_b_desi_dr1_audit"].__setitem__("wu_xia_qso_sep_check_deg", "10.0"))))
     tests.append(("sr_break_lcdm_zscore", lambda r: _mutate_json(r / "data/slurm_results.json", lambda d: d["module_b_lcdm_intrinsic_dipole_variance"].__setitem__("z_score_1p5mK_fiducial_H0", 1.5))))
@@ -260,6 +268,8 @@ def _run_tamper_suite(repo_root: pathlib.Path, cpp_bin: str | None) -> int:
     tests.append(("t1_break_aberr_zero_linear", lambda r: _mutate_json(r / "data/theorem_1_results.json", lambda d: d["part_a_sympy_boost"].__setitem__("dquad_ddint_at_0_fixed_D1", 1))))
     tests.append(("t1_break_p_bracket_width", lambda r: _mutate_json(r / "data/theorem_1_results.json", lambda d: d["part_c_dipolar_lensing_ode_and_lcdm"].__setitem__("lcdm_exact_mimic_p_bracket_width", "1e-5"))))
     tests.append(("sr_break_non_overlap", lambda r: _mutate_json(r / "data/slurm_results.json", lambda d: d["module_b_lcdm_intrinsic_dipole_variance"].__setitem__("non_overlap_partition_rel_err", 0.25))))
+    tests.append(("t3_break_dom22_gauge_shift", lambda r: _mutate_json(r / "data/theorem_3_results.json", lambda d: d["part_b_isocurvature_transfer"].__setitem__("dom22_gauge_id_residual", 1))))
+    tests.append(("t3_break_dom22_vrxi_repro", lambda r: _mutate_json(r / "data/theorem_3_results.json", lambda d: d["part_b_isocurvature_transfer"].__setitem__("dom22_D1_with_printed_vrxi", "-0.328"))))
 
     rejected = 0
     for name, mutator in tests:
@@ -321,7 +331,7 @@ def main() -> int:
         "quad_cv_sigma_dint2_over_D1sq": f"{float(t1['part_b_arb_separability_and_unitarity']['quad_cv_sigma_dint2_LCDM_over_D1sq']):.4f}",
         "smica_iso3D_95_mK": f"{float(t4['part_a_bayesian_and_priors']['smica_analysis']['q95_flat_cartesian_mK']):.4f}",
         "source_count": int(au["total_sources_opened"]),
-        "tamper_tests_rejected": f"{tamper_rejected}/25",
+        "tamper_tests_rejected": f"{tamper_rejected}/27",
         "trace_events": trace_lines,
         "z_1p5mK_under_LCDM": f"{float(sr['module_b_lcdm_intrinsic_dipole_variance']['z_score_1p5mK_fiducial_H0']):.2f}",
     }
@@ -329,7 +339,7 @@ def main() -> int:
     print(f"MANIFEST_FILES_VERIFIED={manifest_files}")
     print(f"PYC_COUNT={pyc_count}")
     print(f"LEAK_HITS={leak_hits}")
-    print(f"TAMPER_TESTS_REJECTED={tamper_rejected}/25")
+    print(f"TAMPER_TESTS_REJECTED={tamper_rejected}/27")
     print("SUMMARY_JSON=" + json.dumps(summary, sort_keys=True))
     return 0
 
